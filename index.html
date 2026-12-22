@@ -1,1 +1,102 @@
-DOCTYPE htm
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>هيل وليل | دردشة صوتية ملكية</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0D061A;
+      --bg-card: #1A0F2E;
+      --gold: #FFD700;
+      --purple-glow: #7B2CBF;
+      --text-main: #FFFFFF;
+      --text-muted: #B8A9C9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #05020A; color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
+    .app-container { width: 100%; max-width: 480px; background: var(--bg-dark); min-height: 100vh; position: relative; padding-bottom: 80px; overflow-x: hidden; box-shadow: 0 0 40px rgba(123, 44, 191, 0.3); }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: linear-gradient(180deg, rgba(26,15,46,0.95), rgba(13,6,26,0.8)); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,215,0,0.15); }
+    .logo { font-size: 22px; font-weight: 900; background: linear-gradient(45deg, #FFF3B0, var(--gold), #D4AF37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 6px; }
+    .header-actions { display: flex; gap: 12px; align-items: center; }
+    .icon-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,0,0.25); color: var(--gold); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+    .banner { margin: 14px 16px; height: 125px; border-radius: 18px; background: linear-gradient(135deg, #2D0B59, #5A189A, #1A0F2E); border: 1px solid rgba(255,215,0,0.4); position: relative; overflow: hidden; display: flex; align-items: center; padding: 18px; box-shadow: 0 8px 25px rgba(90, 24, 154, 0.4); }
+    .banner-text h2 { font-size: 18px; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
+    .banner-text p { font-size: 12px; color: #E0AAFF; max-width: 220px; }
+    .banner-badge { position: absolute; left: 16px; top: 16px; background: var(--gold); color: #000; font-size: 10px; font-weight: 900; padding: 3px 10px; border-radius: 20px; }
+    .categories { display: flex; gap: 8px; padding: 4px 16px 14px; overflow-x: auto; scrollbar-width: none; }
+    .cat-pill { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 700; background: var(--bg-card); color: var(--text-muted); border: 1px solid rgba(255,255,255,0.08); white-space: nowrap; cursor: pointer; }
+    .cat-pill.active { background: linear-gradient(45deg, var(--gold), #FFA500); color: #0D061A; border-color: var(--gold); }
+    .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px; }
+    .room-card { background: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,215,0,0.2); position: relative; cursor: pointer; }
+    .room-cover { height: 145px; width: 100%; background-size: cover; background-position: center; position: relative; }
+    .room-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(13,6,26,0.95) 100%); }
+    .room-tag { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,215,0,0.4); color: var(--gold); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+    .room-users { position: absolute; top: 8px; left: 8px; background: rgba(123,44,191,0.85); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+    .room-info { padding: 10px; position: relative; margin-top: -32px; }
+    .room-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+    .room-host { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: rgba(20, 10, 38, 0.96); border-top: 1px solid rgba(255,215,0,0.2); display: flex; justify-content: space-around; padding: 10px 0; z-index: 60; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-muted); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .nav-item.active { color: var(--gold); }
+    .nav-icon { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="header">
+      <div class="logo">👑 هيل وليل</div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="alert('قريباً: إنشاء غرفتك الملكية!')">➕</button>
+        <button class="icon-btn">🔍</button>
+      </div>
+    </header>
+    <div class="banner">
+      <span class="banner-badge">VIP حصري</span>
+      <div class="banner-text">
+        <h2>سهرات هيل وليل الملكية ✨</h2>
+        <p>ادخل الغرف الصوتية، شارك الهدايا الأسطورية، وتصدر قائمة كبار الداعمين!</p>
+      </div>
+    </div>
+    <div class="categories">
+      <div class="cat-pill active">🔥 الكل</div>
+      <div class="cat-pill">🎙️ دردشة</div>
+      <div class="cat-pill">👑 ملكي</div>
+      <div class="cat-pill">🎲 ألعاب</div>
+      <div class="cat-pill">🎵 طرب</div>
+    </div>
+    <div class="rooms-grid" id="roomsGrid"></div>
+    <nav class="bottom-nav">
+      <div class="nav-item active"><span class="nav-icon">🎙️</span><span>الغرف</span></div>
+      <div class="nav-item" onclick="alert('قسم اللحظات قيد التجهيز')"><span class="nav-icon">✨</span><span>اللحظات</span></div>
+      <div class="nav-item" onclick="alert('قسم الرسائل قيد التجهيز')"><span class="nav-icon">💬</span><span>الرسائل</span></div>
+      <div class="nav-item" onclick="alert('صفحة حسابي والمحفظة قيد التجهيز')"><span class="nav-icon">👤</span><span>حسابي</span></div>
+    </nav>
+  </div>
+  <script>
+    const rooms = [
+      { title: "ديوانية هيل وليل الملكية 👑", host: "الأمير سعود", flag: "🇸🇦", users: 142, tag: "ملكي", img: "https://unsplash.com" },
+      { title: "سهرة الشام والهيل ☕✨", host: "شام الياسمين", flag: "🇸🇾", users: 98, tag: "دردشة", img: "https://unsplash.com" },
+      { title: "تحدي الملوك والأسود 🦁", host: "الشيخ زايد", flag: "🇦🇪", users: 215, tag: "مسابقات", img: "https://unsplash.com" },
+      { title: "ليالي بغداد والطرب الأصيل 🎶", host: "أسد الرافدين", flag: "🇮🇶", users: 76, tag: "طرب", img: "https://unsplash.com" }
+    ];
+    const grid = document.getElementById('roomsGrid');
+    rooms.forEach(r => {
+      grid.innerHTML += `
+        <div class="room-card" onclick="alert('جاري تجهيز غرفة: ${r.title}')">
+          <div class="room-cover" style="background-image: url('${r.img}')">
+            <div class="room-overlay"></div>
+            <span class="room-tag">${r.tag}</span>
+            <span class="room-users">📶 ${r.users}</span>
+          </div>
+          <div class="room-info">
+            <div class="room-title">${r.title}</div>
+            <div class="room-host"><span>${r.host}</span><span>${r.flag}</span></div>
+          </div>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>
