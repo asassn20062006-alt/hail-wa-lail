@@ -1200,3 +1200,747 @@
       <div class="nav-item" onclick="switchTab('profile', this)"><span style="font-size:20px;">👤</span><span>Me</span></div>
     </nav>
   </div>
+  <script>
+    let coins = 100000;
+    let mySeat = -1;
+    let micMuted = false;
+    let currentGiftCat = 'all';
+    let selectedGift = null;
+    let selectedQty = 1;
+    let selectedRecipient = "المضيف 👑";
+    let comboStreak = 0;
+    let comboTimer = null;
+    let selectedSeatIdx = -1;
+    let wealthPointsLeft = 687159;
+    let currentWealthLvl = 21;
+    let currentRoomData = { id: "1199330", title: "وكالة ألاكهـابـهر 👑", welcome: "منورين 🌹🌹", img: "https://unsplash.com" };
+
+    const rooms = [
+      { id: "1199330", title: "Familia STRONG", host: "🤴 ألاكهابهـر 🤴", flag: "🇸🇾", users: 20, lvl: "L3", rank: "1", cat: "sy", img: "https://unsplash.com" },
+      { id: "778812", title: "Agência Bolo Fofo", host: "شام الياسمين", flag: "🇸🇦", users: 24, lvl: "L4", rank: "2", cat: "new", img: "https://unsplash.com" },
+      { id: "990011", title: "Agencia OLIMPO", host: "الشيخ زايد", flag: "🇦🇪", users: 17, lvl: "L3", rank: "3", cat: "all", img: "https://unsplash.com" },
+      { id: "6611442", title: "وكالة شموخ العرب", host: "الوكيل النعيمي", flag: "🇸🇾", users: 37, lvl: "L6", rank: "", cat: "sy", img: "https://unsplash.com" }
+    ];
+
+    const gifts = [
+      { name: "وردة ملكية", icon: "🌹", price: 10, cat: "popular" },
+      { name: "فنجان هيل", icon: "☕", price: 50, cat: "popular" },
+      { name: "قلب ماسي", icon: "💖", price: 100, cat: "popular" },
+      { name: "خاتم الملوك", icon: "💍", price: 500, cat: "royal" },
+      { name: "تاج الذهب", icon: "👑", price: 1000, cat: "royal" },
+      { name: "صقر ذهبي", icon: "🦅", price: 2000, cat: "royal" },
+      { name: "سيارة فيراري", icon: "🏎️", price: 3500, cat: "vip" },
+      { name: "يخت ملكي", icon: "🛥️", price: 5000, cat: "vip" },
+      { name: "أسد أسطوري", icon: "🦁", price: 10000, cat: "vip" },
+      { name: "تنين النار", icon: "🐉", price: 15000, cat: "vip" }
+    ];
+    selectedGift = gifts[0];
+
+    const emojisData = {
+      general: [{ icon: "😡", name: "Angry" }, { icon: "😅", name: "Awkward" }, { icon: "👋", name: "Bye" }, { icon: "🥳", name: "CheerL" }, { icon: "😘", name: "Kiss" }, { icon: "👍", name: "Like" }, { icon: "😂", name: "Laugh" }, { icon: "😭", name: "Cry" }, { icon: "😎", name: "Cool" }, { icon: "❤️", name: "Love" }],
+      general2: [{ icon: "🔥", name: "Fire" }, { icon: "👏", name: "Clap" }, { icon: "😴", name: "Sleep" }, { icon: "🤔", name: "Think" }, { icon: "😱", name: "Shock" }],
+      vip: [{ icon: "👑", name: "King" }, { icon: "💎", name: "Diamond" }, { icon: "🥂", name: "Cheers" }, { icon: "🚀", name: "Rocket" }, { icon: "🌟", name: "Star" }],
+      lion: [{ icon: "🦁", name: "Roar" }, { icon: "🐾", name: "Paw" }, { icon: "🏆", name: "Champ" }, { icon: "⚡", name: "Power" }, { icon: "🔥", name: "Fury" }],
+      tiger: [{ icon: "🐯", name: "Tiger" }, { icon: "🥊", name: "Fight" }, { icon: "🎯", name: "Target" }, { icon: "🌪️", name: "Storm" }, { icon: "🎖️", name: "Medal" }]
+    };
+
+    const seatsData = [
+      { name: "🤴 ألاكهابهـر 🤴", avatar: "https://unsplash.com", speaking: true, charm: 1250, id: "1199330" },
+      { name: "شام ✨", avatar: "https://unsplash.com", speaking: false, charm: 430, id: "884421" },
+      null, null, null, null, null, null, null, null, null, null, null, null, null
+    ];
+
+    function renderHomeRooms(filterCat = 'all') {
+      const grid = document.getElementById('roomsGrid');
+      grid.innerHTML = '';
+      const list = filterCat === 'all' ? rooms : rooms.filter(r => r.cat === filterCat);
+      list.forEach((r) => {
+        const origIdx = rooms.indexOf(r);
+        grid.innerHTML += `
+          <div class="room-card" onclick="openRoom(${origIdx})">
+            <div class="room-cover" style="background-image: url('${r.img}')">
+              <span class="room-party-badge">حفلة 🎙️</span>
+              ${r.rank ? `<span class="room-rank-crown">👑 ${r.rank}</span>` : ''}
+              <span class="room-lvl-badge">${r.lvl}</span>
+              <div class="room-bottom-bar">
+                <div style="font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r.title}</div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:#FDE68A; margin-top:2px;">
+                  <span>${r.flag} ${r.host}</span>
+                  <span>📶 ${r.users}</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+    renderHomeRooms('all');
+
+    function switchHomeMainTab(el) {
+      document.querySelectorAll('.hm-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function filterHomeRooms(cat, el) {
+      document.querySelectorAll('.hf-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderHomeRooms(cat);
+    }
+
+    let currentSlideIdx = 0;
+    const totalSlides = 4;
+    function updatePromoSlider() {
+      const track = document.getElementById('promoSlides');
+      const dots = document.querySelectorAll('.promo-dot');
+      if (!track) return;
+      const dirSign = document.documentElement.dir === 'rtl' ? 1 : -1;
+      track.style.transform = `translateX(${dirSign * currentSlideIdx * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle('active', i === currentSlideIdx));
+    }
+    function nextPromoSlide() { currentSlideIdx = (currentSlideIdx + 1) % totalSlides; updatePromoSlider(); }
+    setInterval(nextPromoSlide, 3500);
+
+    function switchTab(tabName, el) {
+      ['rooms', 'moments', 'messages', 'profile'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openPreBroadcast() { document.getElementById('preBroadcastModal').classList.remove('hidden'); }
+    function startMyParty() {
+      const name = document.getElementById('preRoomName').value.trim() || "وكالة ألاكهـابـهر 👑";
+      currentRoomData = { id: "1199330", title: name, welcome: "منورين 🌹🌹", img: document.getElementById('preRoomImg').src };
+      closeModal('preBroadcastModal');
+      launchRoomUI();
+      if (mySeat !== -1) seatsData[mySeat] = null;
+      seatsData[0] = { name: "🤴 ألاكهابهـر 🤴", avatar: "https://unsplash.com", speaking: true, charm: 0, id: "1199330" };
+      mySeat = 0;
+      renderMics();
+    }
+
+    function openRoom(idx) {
+      const r = rooms[idx];
+      currentRoomData = { id: r.id, title: r.title, welcome: "منورين 🌹🌹", img: r.img };
+      launchRoomUI();
+    }
+
+    function launchRoomUI() {
+      document.getElementById('vrTitle').innerText = currentRoomData.title;
+      document.getElementById('vrId').innerText = `ID: ${currentRoomData.id} • متصل الآن ▾`;
+      document.getElementById('vrCover').src = currentRoomData.img;
+      document.getElementById('entranceBanner').innerText = `👑 ${currentRoomData.welcome}`;
+      document.getElementById('voiceRoom').classList.remove('hidden');
+      document.getElementById('chatBox').innerHTML = `<div class="chat-msg"><span class="vip-tag">النظام</span> مرحباً بك في ${currentRoomData.title}!</div>`;
+      renderMics();
+      playTone(520, 0.15);
+    }
+
+    function closeRoom() {
+      document.getElementById('voiceRoom').classList.add('hidden');
+      closeGiftDrawer();
+      document.getElementById('comboTapBtn').classList.add('hidden');
+    }
+
+    function openRoomInfoModal() {
+      document.getElementById('infoRoomImg').src = currentRoomData.img;
+      document.getElementById('infoRoomTitle').innerText = currentRoomData.title;
+      document.getElementById('infoRoomId').innerText = currentRoomData.id;
+      document.getElementById('roomInfoModal').classList.remove('hidden');
+    }
+
+    function renderMics() {
+      const mGrid = document.getElementById('micsGrid');
+      mGrid.innerHTML = '';
+      seatsData.forEach((seat, i) => {
+        if (seat && seat.locked) {
+          mGrid.innerHTML += `<div class="mic-seat" onclick="handleSeatClick(${i})"><div class="mic-circle" style="background:rgba(255,0,0,0.15);">🔒</div><div class="mic-name">مقفل</div></div>`;
+        } else if (seat) {
+          mGrid.innerHTML += `<div class="mic-seat" onclick="handleSeatClick(${i})"><div class="mic-circle occupied ${seat.speaking ? 'speaking' : ''}" id="micCircle-${i}"><img src="${seat.avatar}"></div><div class="mic-name">${seat.name}</div><div class="mic-charm">💎 ${seat.charm}</div></div>`;
+        } else {
+          mGrid.innerHTML += `<div class="mic-seat" onclick="handleSeatClick(${i})"><div class="mic-circle">💺</div><div class="mic-name">مايك ${i + 1}</div></div>`;
+        }
+      });
+    }
+
+    function handleSeatClick(i) {
+      selectedSeatIdx = i;
+      const seat = seatsData[i];
+      if (seat && !seat.locked) {
+        inspectSocialUser(seat.name, seat.id || "1199330", seat.avatar);
+      } else {
+        document.getElementById('lockSeatBtn').innerText = (seat && seat.locked) ? "🔓 افتح هذا المقعد" : "🔒 قفل المايك";
+        document.getElementById('emptyMicModal').classList.remove('hidden');
+      }
+    }
+
+    function takeSelectedSeat() {
+      if (selectedSeatIdx === -1) return;
+      if (seatsData[selectedSeatIdx] && seatsData[selectedSeatIdx].locked) { alert("هذا المقعد مقفل حالياً 🔒"); return; }
+      if (mySeat !== -1) seatsData[mySeat] = null;
+      seatsData[selectedSeatIdx] = { name: "🤴 ألاكهابهـر 🤴", avatar: "https://unsplash.com", speaking: !micMuted, charm: 0, id: "1199330" };
+      mySeat = selectedSeatIdx;
+      closeModal('emptyMicModal');
+      addSystemChat(`صعدت على المايك رقم ${selectedSeatIdx + 1} 🎙️`);
+      playTone(660, 0.12);
+      renderMics();
+    }
+
+    function toggleLockSeat() {
+      if (selectedSeatIdx === -1) return;
+      const current = seatsData[selectedSeatIdx];
+      seatsData[selectedSeatIdx] = (current && current.locked) ? null : { locked: true };
+      closeModal('emptyMicModal');
+      renderMics();
+    }
+
+    function inviteToSeat() { closeModal('emptyMicModal'); addSystemChat(`تم إرسال دعوة للصعود إلى المايك رقم ${selectedSeatIdx + 1} 📩`); }
+    function kickFromSeat() {
+      if (selectedSeatIdx !== -1) {
+        if (mySeat === selectedSeatIdx) mySeat = -1;
+        seatsData[selectedSeatIdx] = null;
+        closeModal('userProfileModal');
+        renderMics();
+        addSystemChat("تم إنزال المستخدم من المايك.");
+      }
+    }
+
+    function openToolsDrawer() { document.getElementById('toolsModal').classList.remove('hidden'); }
+    function openEditRoomModal() {
+      document.getElementById('editRoomImgPreview').src = currentRoomData.img;
+      document.getElementById('editRoomTitleDisplay').innerText = currentRoomData.title;
+      document.getElementById('editRoomWelcomeDisplay').innerText = currentRoomData.welcome;
+      document.getElementById('editRoomModal').classList.remove('hidden');
+    }
+    function previewRoomCover(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        currentRoomData.img = e.target.result;
+        document.getElementById('editRoomImgPreview').src = e.target.result;
+        document.getElementById('vrCover').src = e.target.result;
+        document.getElementById('preRoomImg').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function editRoomPrompt(spanId, msg) {
+      const oldVal = document.getElementById(spanId).innerText;
+      const val = prompt(msg, oldVal);
+      if (val !== null && val.trim() !== "") document.getElementById(spanId).innerText = val.trim();
+    }
+    let bgIdx = 0;
+    const roomBgs = [
+      { name: "ملكي بنفسجي", css: "radial-gradient(circle at top, #3B126B, #120624 65%, #080212)" },
+      { name: "ليالي ذهبية", css: "radial-gradient(circle at top, #78350F, #1C1004 65%, #090501)" },
+      { name: "أزرق ملكي", css: "radial-gradient(circle at top, #1E3A8A, #0F172A 65%, #020617)" }
+    ];
+    function changeRoomThemeBg() {
+      bgIdx = (bgIdx + 1) % roomBgs.length;
+      document.getElementById('editRoomBgName').innerText = roomBgs[bgIdx].name + " <";
+      document.getElementById('voiceRoom').style.background = roomBgs[bgIdx].css;
+    }
+    function saveRoomEdits() {
+      currentRoomData.title = document.getElementById('editRoomTitleDisplay').innerText;
+      currentRoomData.welcome = document.getElementById('editRoomWelcomeDisplay').innerText;
+      document.getElementById('vrTitle').innerText = currentRoomData.title;
+      document.getElementById('entranceBanner').innerText = `👑 ${currentRoomData.welcome}`;
+      closeModal('editRoomModal');
+      addSystemChat("تم حفظ تعديلات الغرفة والصورة بنجاح ✅");
+    }
+
+    function openEmojiDrawer() {
+      renderEmojis('general', document.querySelector('#emojiModal .g-tab'));
+      document.getElementById('emojiModal').classList.remove('hidden');
+    }
+    function renderEmojis(cat, el) {
+      if (el) { document.querySelectorAll('#emojiModal .g-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      const grid = document.getElementById('emojiGrid');
+      grid.innerHTML = '';
+      (emojisData[cat] || []).forEach(item => {
+        grid.innerHTML += `<div class="emoji-cell" onclick="sendMicEmoji('${item.icon}', '${item.name}')"><div style="font-size:26px;">${item.icon}</div><div style="font-size:10px; color:#ccc; margin-top:3px;">${item.name}</div></div>`;
+      });
+    }
+    function sendMicEmoji(icon, name) {
+      closeModal('emojiModal');
+      const targetSeat = mySeat !== -1 ? mySeat : 0;
+      const circle = document.getElementById(`micCircle-${targetSeat}`);
+      if (circle) {
+        const pop = document.createElement('div');
+        pop.className = 'mic-emoji-pop';
+        pop.innerText = icon;
+        circle.appendChild(pop);
+        setTimeout(() => pop.remove(), 2500);
+      }
+      addSystemChat(`أرسل تعبير ${icon} (${name})`);
+    }
+    function toggleMic() {
+      micMuted = !micMuted;
+      document.getElementById('micToggle').innerText = micMuted ? '🔇' : '🎙️';
+      if (mySeat !== -1 && seatsData[mySeat]) { seatsData[mySeat].speaking = !micMuted; renderMics(); }
+    }
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      if (!input.value.trim()) return;
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<div class="chat-msg"><span class="vip-tag">VIP 9</span> <b>أنت:</b> ${input.value}</div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+    }
+    function addSystemChat(text) {
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<div class="chat-msg" style="color:var(--gold);">✨ ${text}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 8 & 9. البروفايل الكامل والمركز الشخصي
+    const profileInventoryData = {
+      gifts: [{ icon: "🔫", name: "Bubble Gun", qty: "x1" }, { icon: "🐯", name: "Tiger", qty: "x3" }, { icon: "🔥", name: "Love Fire", qty: "x27" }, { icon: "🌳", name: "Money Tree", qty: "x2" }, { icon: "🌙", name: "Ramadan", qty: "x1" }, { icon: "💖", name: "Love you", qty: "x1" }, { icon: "💃", name: "Golden Dance", qty: "x2" }, { icon: "🍬", name: "Candy", qty: "x5" }],
+      frames: [{ icon: "👑", name: "إطار الملك", qty: "دائم" }, { icon: "🐉", name: "إطار التنين", qty: "30 يوم" }],
+      rides: [{ icon: "🏎️", name: "فيراري ذهبية", qty: "VIP" }, { icon: "🦁", name: "الأسد الملكي", qty: "دائم" }],
+      badges: [{ icon: "🛡️", name: "حامي الديوانية", qty: "LV 17" }, { icon: "💖", name: "ملك الدعم", qty: "LV 11" }, { icon: "💠", name: "أسطورة هيل وليل", qty: "LV 21" }]
+    };
+
+    function renderProfileInventory(cat, el) {
+      if (el) { document.querySelectorAll('.dp-inv-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      const grid = document.getElementById('dpInventoryGrid');
+      grid.innerHTML = '';
+      (profileInventoryData[cat] || []).forEach(item => {
+        grid.innerHTML += `<div class="dp-inv-card"><div class="dp-inv-icon">${item.icon}</div><div class="dp-inv-name">${item.name}</div><div class="dp-inv-qty">${item.qty}</div></div>`;
+      });
+    }
+    function openFullProfile() {
+      renderProfileInventory('gifts', document.querySelector('.dp-inv-tab'));
+      document.getElementById('fullProfileModal').classList.remove('hidden');
+    }
+    function openPersonalCenter() { document.getElementById('personalCenterModal').classList.remove('hidden'); }
+    function editPcField(elemId, promptText) {
+      const currentVal = document.getElementById(elemId).innerText;
+      const newVal = prompt(promptText, currentVal);
+      if (newVal !== null && newVal.trim() !== "") document.getElementById(elemId).innerText = newVal.trim();
+    }
+    function previewPcAvatar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('pcAvatarPreview').src = e.target.result;
+        document.querySelectorAll('.dp-avatar, .my-avatar, #wlAvatarImg').forEach(img => img.src = e.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+    function addAlbumPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const grid = document.getElementById('pcAlbumGrid');
+      if (grid.querySelectorAll('.pc-album-img').length >= 5) { alert("يمكن تحميل وعرض خمس صور فقط."); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.className = 'pc-album-img';
+        grid.insertBefore(img, grid.lastElementChild);
+        const slider = document.getElementById('dpCoverSlider');
+        if (slider) { const coverImg = document.createElement('img'); coverImg.src = e.target.result; slider.appendChild(coverImg); }
+      };
+      reader.readAsDataURL(file);
+    }
+    function savePersonalCenter() {
+      const newName = document.getElementById('pcNickname').innerText;
+      const newBio = document.getElementById('pcBio').innerText;
+      const dpCard = document.querySelector('#fullProfileModal .dp-card');
+      if (dpCard) { dpCard.querySelector('div[style*="font-size:19px"]').innerText = newName; dpCard.querySelector('p').innerText = newBio; }
+      closeModal('personalCenterModal');
+      alert("تم حفظ تعديلات المركز الشخصي بنجاح ✅");
+    }
+
+    // 10 & 11. المتجر الفاخر وحقيبة الظهر
+    let currentStoreCat = 'frames', selectedStoreItem = null, currentBpCat = 'frames', selectedBpIdx = 0;
+    const storeCatalog = {
+      frames: [
+        { name: "Bengal", icon: "👑", price: 9999, color: "#FFD700" },
+        { name: "Star of Bengal", icon: "🌟", price: 19999, color: "#F59E0B" },
+        { name: "Fantasy Unic...", icon: "🦄", price: 9999, color: "#EC4899" },
+        { name: "Colorful Fun", icon: "🌈", price: 9999, color: "#38BDF8" },
+        { name: "Sweet Summ...", icon: "🍦", price: 12999, color: "#F472B6" },
+        { name: "Sweet Dream...", icon: "🍩", price: 12999, color: "#A855F7" }
+      ],
+      rides: [
+        { name: "فيراري ذهبية", icon: "🏎️", price: 25000, color: "#EF4444" },
+        { name: "الأسد الأسطوري", icon: "🦁", price: 35000, color: "#F59E0B" },
+        { name: "يخت الأمراء", icon: "🛥️", price: 45000, color: "#38BDF8" }
+      ]
+    };
+    const myBackpack = { frames: [], rides: [] };
+
+    function openRoyalStore() {
+      document.getElementById('stUserCoins').innerText = coins.toLocaleString();
+      switchStoreTab('frames', document.querySelector('#royalStoreModal .st-m-tab'));
+      document.getElementById('royalStoreModal').classList.remove('hidden');
+    }
+    function switchStoreTab(cat, el) {
+      currentStoreCat = cat;
+      if (el) { document.querySelectorAll('#royalStoreModal .st-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      selectedStoreItem = storeCatalog[cat][0];
+      renderStoreGrid();
+    }
+    function selectStoreChip(el) { document.querySelectorAll('.st-chip').forEach(c => c.classList.remove('active')); el.classList.add('active'); }
+    function renderStoreGrid() {
+      const grid = document.getElementById('storeItemsGrid');
+      grid.innerHTML = '';
+      (storeCatalog[currentStoreCat] || []).forEach(item => {
+        const isSel = selectedStoreItem && selectedStoreItem.name === item.name;
+        grid.innerHTML += `<div class="st-item ${isSel ? 'selected' : ''}" onclick="previewStoreItem('${item.name}')"><div class="st-item-icon" style="border: 2px solid ${item.color};">${item.icon}</div><div class="st-item-name">${item.name}</div><div class="st-item-price">🪙 ${item.price}</div></div>`;
+      });
+      if (selectedStoreItem) {
+        const overlay = document.getElementById('stFramePreview');
+        overlay.innerText = selectedStoreItem.icon;
+        overlay.style.borderColor = selectedStoreItem.color;
+      }
+    }
+    function previewStoreItem(name) { selectedStoreItem = storeCatalog[currentStoreCat].find(i => i.name === name); renderStoreGrid(); }
+    function buySelectedStoreItem() {
+      if (!selectedStoreItem) return;
+      if (coins < selectedStoreItem.price) { alert("رصيد العملات غير كافٍ!"); return; }
+      coins -= selectedStoreItem.price;
+      updateCoinsUI();
+      document.getElementById('stUserCoins').innerText = coins.toLocaleString();
+      myBackpack[currentStoreCat].push({ name: selectedStoreItem.name, icon: selectedStoreItem.icon, duration: "30 يوم", color: selectedStoreItem.color, equipped: false });
+      playTone(880, 0.2);
+      alert(`مبروك! تم شراء "${selectedStoreItem.name}" وحفظه في حقيبة الظهر 🎒`);
+    }
+
+    function openBackpackModal() {
+      switchBackpackTab('frames', document.querySelector('#backpackModal .st-m-tab'));
+      document.getElementById('backpackModal').classList.remove('hidden');
+    }
+    function switchBackpackTab(cat, el) {
+      currentBpCat = cat; selectedBpIdx = 0;
+      if (el) { document.querySelectorAll('#backpackModal .st-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      renderBackpackGrid();
+    }
+    function renderBackpackGrid() {
+      const grid = document.getElementById('backpackItemsGrid'), preview = document.getElementById('bpFramePreview'), footer = document.getElementById('bpEquipFooter');
+      const items = myBackpack[currentBpCat] || [];
+      grid.innerHTML = '';
+      if (items.length === 0) {
+        preview.classList.add('hidden'); footer.classList.add('hidden');
+        grid.style.display = 'flex'; grid.style.flex = '1'; grid.style.flexDirection = 'column'; grid.style.alignItems = 'center'; grid.style.justifyContent = 'center';
+        grid.innerHTML = `<div style="text-align:center; margin-top:-20px;"><div style="font-size:16px; color:#FBBF24; letter-spacing:4px; margin-bottom:-6px;">\\ | /</div><div style="font-size:58px;">📦</div><div style="color:#8E8E93; font-size:14px; font-weight:700; margin-top:10px;">لايوجد بيانات</div></div>`;
+        return;
+      }
+      grid.style.display = 'grid'; grid.style.flex = 'none'; preview.classList.remove('hidden'); footer.classList.remove('hidden');
+      items.forEach((item, idx) => {
+        grid.innerHTML += `<div class="st-item ${selectedBpIdx === idx ? 'selected' : ''}" onclick="selectedBpIdx=${idx}; renderBackpackGrid();"><div class="st-item-icon" style="border: 2px solid ${item.color};">${item.icon}</div><div class="st-item-name">${item.name}</div><div class="st-item-price" style="color:${item.equipped ? '#10B981' : '#A1A1AA'};">${item.equipped ? 'مُرتدى ✅' : item.duration}</div></div>`;
+      });
+      if (items[selectedBpIdx]) { preview.innerText = items[selectedBpIdx].icon; preview.style.borderColor = items[selectedBpIdx].color; }
+    }
+    function equipSelectedBackpackItem() {
+      const items = myBackpack[currentBpCat] || [];
+      if (!items[selectedBpIdx]) return;
+      items.forEach((it, i) => it.equipped = (i === selectedBpIdx));
+      renderBackpackGrid();
+      alert(`تم ارتداء "${items[selectedBpIdx].name}" بنجاح ✨`);
+    }
+
+    // 12. مركز الاستقراطية
+    let currentVipLevel = 1;
+    const vipTiersInfo = {
+      1: { roman: "I", priceText: "6M كونيزات / 30 يومًا", cost: 50000, color: "#9CA3AF" },
+      2: { roman: "II", priceText: "15M كونيزات / 30 يومًا", cost: 100000, color: "#38BDF8" },
+      3: { roman: "III", priceText: "30M كونيزات / 30 يومًا", cost: 200000, color: "#A855F7" },
+      4: { roman: "IV", priceText: "60M كونيزات / 30 يومًا", cost: 350000, color: "#F59E0B" },
+      5: { roman: "V", priceText: "120M كونيزات / 30 يومًا", cost: 500000, color: "#EF4444" },
+      6: { roman: "VI", priceText: "300M كونيزات / 30 يومًا", cost: 900000, color: "#FFD700" }
+    };
+    function openAristocracyModal() { selectVipTier(1, document.querySelector('.ar-v-tab')); document.getElementById('aristocracyModal').classList.remove('hidden'); }
+    function selectVipTier(lvl, el) {
+      currentVipLevel = lvl;
+      if (el) { document.querySelectorAll('.ar-v-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      const info = vipTiersInfo[lvl];
+      document.getElementById('arRomanNum').innerText = info.roman;
+      document.getElementById('arPriceText').innerText = info.priceText;
+      document.getElementById('arCrestBox').style.borderColor = info.color;
+    }
+    function joinAristocracy() {
+      const info = vipTiersInfo[currentVipLevel];
+      if (coins < info.cost) { alert("رصيد العملات غير كافٍ!"); return; }
+      coins -= info.cost; updateCoinsUI();
+      document.getElementById('arStatusText').innerHTML = `<span style="color:#10B981;">مُفعّل حالياً (VIP ${currentVipLevel}) 👑</span>`;
+      alert(`تهانينا! تم تفعيل رتبة الاستقراطية VIP ${currentVipLevel} بنجاح 🎉`);
+    }
+
+    // 13. المستويات (ثروة / جاذبية / غرفة)
+    function openWealthLevelModal() { switchWealthTab('wealth', document.querySelector('.lv-tab')); document.getElementById('wealthLevelModal').classList.remove('hidden'); }
+    function switchWealthTab(type, el) {
+      if (el) { document.querySelectorAll('.lv-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      const modal = document.getElementById('wealthLevelModal'), shield = document.getElementById('lvShieldCard'), shieldIcon = shield.querySelector('span'), howToText = document.getElementById('lvHowToText'), tablePills = document.querySelectorAll('#wealthLevelModal .lv-badge-pill');
+      if (type === 'wealth') {
+        modal.style.background = '#121316'; shield.style.background = 'linear-gradient(180deg, #38BDF8 0%, #0284C7 100%)'; shield.style.borderColor = '#BAE6FD'; shieldIcon.innerText = '💠';
+        document.getElementById('currentLvText').innerText = `Lv.${currentWealthLvl}`; document.getElementById('nextLvBadge').innerText = `Lv.${currentWealthLvl + 1}`;
+        document.getElementById('wealthRemainingPoints').innerText = wealthPointsLeft; document.getElementById('lvTypeLabel').innerText = 'ثروة الترقية إلى'; document.getElementById('lvTableTitle').innerText = 'مستوى الثروة';
+        howToText.innerText = 'أنفق العملات الذهبية في إرسال الهدايا داخل الغرف واكسب نقاط خبرة الثروة لترقية مستواك وفتح امتيازات جديدة فوراً.';
+        tablePills.forEach(p => p.innerText = p.innerText.replace('💖', '💠').replace('🛡️', '💠'));
+      } else if (type === 'charm') {
+        modal.style.background = 'linear-gradient(180deg, #241030 0%, #14091C 100%)'; shield.style.background = 'linear-gradient(180deg, #FB7185 0%, #E11D48 100%)'; shield.style.borderColor = '#FECDD3'; shieldIcon.innerText = '💖';
+        document.getElementById('currentLvText').innerText = 'Lv.11'; document.getElementById('nextLvBadge').innerText = 'Lv.12';
+        document.getElementById('wealthRemainingPoints').innerText = '551693'; document.getElementById('lvTypeLabel').innerText = 'جاذبية الترقية إلى'; document.getElementById('lvTableTitle').innerText = 'مستوى الجاذبية';
+        howToText.innerText = 'احصل على عملة واحدة كهدية واكسب نقطة خبرة جاذبية واحدة، أو احصل على هدية حظ واكسب 0.1 نقطة خبرة جاذبية.';
+        tablePills.forEach(p => p.innerText = p.innerText.replace('💠', '💖').replace('🛡️', '💖'));
+      } else {
+        modal.style.background = 'linear-gradient(180deg, #111827 0%, #090D16 100%)'; shield.style.background = 'linear-gradient(180deg, #94A3B8 0%, #334155 100%)'; shield.style.borderColor = '#FBBF24'; shieldIcon.innerText = '🛡️';
+        document.getElementById('currentLvText').innerText = 'Lv.17'; document.getElementById('nextLvBadge').innerText = 'Lv.18';
+        document.getElementById('wealthRemainingPoints').innerText = '3743600'; document.getElementById('lvTypeLabel').innerText = 'غرفة الترقية إلى'; document.getElementById('lvTableTitle').innerText = 'مستوى اللعبة';
+        howToText.innerText = 'أنفق عملة واحدة في أي لعبة لتحصل على نقطة خبرة واحدة في اللعبة وتزيد من مستوى الغرفة.';
+        tablePills.forEach(p => p.innerText = p.innerText.replace('💖', '🛡️').replace('💠', '🛡️'));
+      }
+    }
+
+    // 14. شاشة شارتي
+    const badgesCatalog = {
+      achievement: [
+        { icon: "🦁", name: "RechargeStar", unlocked: true },
+        { icon: "👑", name: "WealthStar", unlocked: true },
+        { icon: "💖", name: "CharmStar", unlocked: true },
+        { icon: "🎰", name: "Roulette talent", unlocked: false }
+      ],
+      special: [
+        { icon: "🐉", name: "Dragon King", unlocked: false },
+        { icon: "🏆", name: "Agency Founder", unlocked: true }
+      ]
+    };
+    function openMyBadgesModal() { switchBadgesTab('achievement', document.querySelector('.bd-tab')); document.getElementById('myBadgesModal').classList.remove('hidden'); }
+    function switchBadgesTab(cat, el) {
+      if (el) { document.querySelectorAll('.bd-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      const grid = document.getElementById('badgesGrid');
+      grid.innerHTML = '';
+      (badgesCatalog[cat] || []).forEach(b => {
+        grid.innerHTML += `<div class="bd-card ${b.unlocked ? '' : 'locked'}"><div style="font-size:48px; margin-bottom:10px;">${b.icon}</div><div style="font-size:14px; font-weight:900;">${b.name}</div><div style="font-size:11px; color:#8E8E93; margin-top:4px;">${b.name}</div></div>`;
+      });
+    }
+
+    // 15. شاشة المحفظة والشحن
+    function openWalletModal() {
+      document.getElementById('wlBalanceText').innerText = coins.toLocaleString();
+      document.getElementById('walletModal').classList.remove('hidden');
+    }
+    function rechargePack(amount, priceStr) {
+      coins += amount;
+      updateCoinsUI();
+      document.getElementById('wlBalanceText').innerText = coins.toLocaleString();
+      playTone(880, 0.2);
+      alert(`تم شحن ${amount.toLocaleString()} عملة ذهبية (${priceStr}) إلى محفظتك بنجاح 🪙`);
+    }
+
+    // 16. قائمة أقوى الداعمين
+    let currentRankCat = 'wealth', currentRankTime = 'daily';
+    const leaderboardData = {
+      wealth: [
+        { name: "🤴 ألاكهابهـر 🤴", flag: "🇶🇦", lvl: "46", vip: "VII", score: "35.4M", avatar: "https://unsplash.com" },
+        { name: "أبو حمزة ☠️", flag: "🇪🇬", lvl: "29", vip: "II", score: "20M", avatar: "https://unsplash.com" },
+        { name: "...karma", flag: "🇸🇦", lvl: "24", vip: "V", score: "929.4K", avatar: "https://unsplash.com" },
+        { name: "super anjowin", flag: "🇦🇪", lvl: "19", vip: "V", score: "548.9K", avatar: "https://unsplash.com" },
+        { name: "ألعشير", flag: "🇸🇾", lvl: "22", vip: "IV", score: "2.3M", avatar: "https://unsplash.com" }
+      ],
+      charm: [
+        { name: "شام الياسمين ✨", flag: "🇸🇾", lvl: "35", vip: "VI", score: "18.2M", avatar: "https://unsplash.com" },
+        { name: "أميرة الورد 👑", flag: "🇸🇦", lvl: "28", vip: "IV", score: "12.5M", avatar: "https://unsplash.com" },
+        { name: "نور الشام 💖", flag: "🇱🇧", lvl: "21", vip: "III", score: "7.4M", avatar: "https://unsplash.com" },
+        { name: "سلطانة هيل وليل", flag: "🇦🇪", lvl: "18", vip: "II", score: "3.1M", avatar: "https://unsplash.com" }
+      ],
+      room: [
+        { name: "وكالة ألاكهـابـهر 👑", flag: "🇸🇾", lvl: "L6", vip: "TOP", score: "85.0M", avatar: "https://unsplash.com" },
+        { name: "ديوانية الملوك 🦁", flag: "🇸🇦", lvl: "L5", vip: "VIP", score: "42.1M", avatar: "https://unsplash.com" },
+        { name: "سهرة الشام والهيل ☕", flag: "🇸🇾", lvl: "L4", vip: "VIP", score: "19.8M", avatar: "https://unsplash.com" },
+        { name: "ليالي بغداد 🎶", flag: "🇮🇶", lvl: "L3", vip: "VIP", score: "9.5M", avatar: "https://unsplash.com" }
+      ]
+    };
+    function openLeaderboardModal() { renderLeaderboard(); document.getElementById('leaderboardModal').classList.remove('hidden'); }
+    function switchRankCat(cat, el) {
+      currentRankCat = cat;
+      if (el) { document.querySelectorAll('.rk-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      renderLeaderboard();
+    }
+    function switchRankTime(time, el) {
+      currentRankTime = time;
+      if (el) { document.querySelectorAll('.rk-t-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+      renderLeaderboard();
+    }
+    function renderLeaderboard() {
+      const list = leaderboardData[currentRankCat] || leaderboardData.wealth;
+      const podium = document.getElementById('rkPodiumArea'), rest = document.getElementById('rkRestList');
+      const p1 = list[0], p2 = list[1], p3 = list[2];
+      podium.innerHTML = `
+        <div class="rk-pod-card rk-pod-3"><img src="${p3.avatar}" class="rk-pod-avatar" style="border-color:#FB923C;"><div style="font-size:12px; font-weight:900; color:#FDBA74; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p3.name}</div><div style="font-size:10px; margin:4px 0;">${p3.flag} • 💠 ${p3.lvl}</div><div style="font-size:12px; font-weight:900; color:#FDE68A;">🪙 ${p3.score}</div><div style="background:#EA580C; color:#fff; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:900; margin:6px auto 0; display:flex; align-items:center; justify-content:center;">3</div></div>
+        <div class="rk-pod-card rk-pod-1"><img src="${p1.avatar}" class="rk-pod-avatar"><div style="font-size:13px; font-weight:900; color:#FDE68A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p1.name}</div><div style="font-size:10px; margin:4px 0;">${p1.flag} • 💠 ${p1.lvl} • ${p1.vip}</div><div style="font-size:13px; font-weight:900; color:#FFD700;">🪙 ${p1.score}</div><div style="background:#FFD700; color:#000; width:22px; height:22px; border-radius:50%; font-size:12px; font-weight:900; margin:6px auto 0; display:flex; align-items:center; justify-content:center;">1</div></div>
+        <div class="rk-pod-card rk-pod-2"><img src="${p2.avatar}" class="rk-pod-avatar" style="border-color:#C084FC;"><div style="font-size:12px; font-weight:900; color:#E9D5FF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p2.name}</div><div style="font-size:10px; margin:4px 0;">${p2.flag} • 💠 ${p2.lvl}</div><div style="font-size:12px; font-weight:900; color:#FDE68A;">🪙 ${p2.score}</div><div style="background:#9333EA; color:#fff; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:900; margin:6px auto 0; display:flex; align-items:center; justify-content:center;">2</div></div>`;
+      rest.innerHTML = '';
+      list.slice(3).forEach((item, idx) => {
+        rest.innerHTML += `<div class="rk-list-row"><div style="display:flex; align-items:center; gap:12px;"><span style="font-size:15px; font-weight:900; color:#A1A1AA; width:18px;">${idx + 4}</span><img src="${item.avatar}" style="width:44px; height:44px; border-radius:50%; border:1.5px solid #D4AF37; object-fit:cover;"><div><div style="font-size:14px; font-weight:900;">${item.name} ${item.flag}</div><div style="font-size:10px; color:#FBBF24; margin-top:2px;">💠 ${item.lvl} • 🏅 ${item.vip}</div></div></div><div style="font-size:13px; font-weight:900; color:#FDE68A;">🪙 ${item.score}</div></div>`;
+      });
+    }
+
+    // 17. الإعدادات واللغات (الإنجليزية افتراضياً)
+    let currentAppLang = 'en';
+    const appTranslations = {
+      en: { dir: "ltr", home: "Home", circle: "Moments", myRoom: "My Room", chat: "Chat", me: "Me", settings: "Settings", lang: "Language", blacklist: "Blacklist", cache: "Clear Cache", about: "About Hail & Lail", privacy: "Privacy Policy", terms: "User Agreement", logout: "Log Out", delAcc: "Delete Account" },
+      ar: { dir: "rtl", home: "صفحة رئيسي", circle: "دائرة", myRoom: "غرفتي", chat: "دردشة", me: "عندي", settings: "الاعدادات", lang: "اللغة", blacklist: "القائمة المحظورة", cache: "مسح ذاكرة التخزين المؤقت", about: "حول هيل وليل", privacy: "سياسة الخصوصية", terms: "اتفاقية المستخدم", logout: "تسجيل الخروج", delAcc: "حذف الحساب" },
+      tr: { dir: "ltr", home: "Ana Sayfa", circle: "Anlar", myRoom: "Odam", chat: "Sohbet", me: "Ben", settings: "Ayarlar", lang: "Dil", blacklist: "Kara Liste", cache: "Önbelleği Temizle", about: "Hakkında", privacy: "Gizlilik Politikası", terms: "Kullanıcı Sözleşmesi", logout: "Çıkış Yap", delAcc: "Hesabı Sil" },
+      fr: { dir: "ltr", home: "Accueil", circle: "Moments", myRoom: "Ma Salle", chat: "Discussion", me: "Moi", settings: "Paramètres", lang: "Langue", blacklist: "Liste noire", cache: "Vider le cache", about: "À propos", privacy: "Confidentialité", terms: "Conditions", logout: "Déconnexion", delAcc: "Supprimer le compte" },
+      es: { dir: "ltr", home: "Inicio", circle: "Momentos", myRoom: "Mi Sala", chat: "Chat", me: "Yo", settings: "Ajustes", lang: "Idioma", blacklist: "Lista negra", cache: "Limpiar caché", about: "Acerca de", privacy: "Privacidad", terms: "Acuerdo", logout: "Cerrar sesión", delAcc: "Eliminar cuenta" },
+      de: { dir: "ltr", home: "Start", circle: "Momente", myRoom: "Mein Raum", chat: "Chat", me: "Ich", settings: "Einstellungen", lang: "Sprache", blacklist: "Blockiert", cache: "Cache leeren", about: "Über uns", privacy: "Datenschutz", terms: "Bedingungen", logout: "Abmelden", delAcc: "Konto löschen" },
+      ru: { dir: "ltr", home: "Главная", circle: "Моменты", myRoom: "Комната", chat: "Чат", me: "Я", settings: "Настройки", lang: "Язык", blacklist: "Чёрный список", cache: "Очистить кэш", about: "О приложении", privacy: "Конфиденциальность", terms: "Соглашение", logout: "Выйти", delAcc: "Удалить аккаунт" },
+      hi: { dir: "ltr", home: "होम", circle: "मोमेंट्स", myRoom: "मेरा रूम", chat: "चैट", me: "मैं", settings: "सेटिंग्स", lang: "भाषा", blacklist: "ब्लैकलिस्ट", cache: "कैश साफ़ करें", about: "हमारे बारे में", privacy: "गोपनीयता नीति", terms: "उपयोगकर्ता समझौता", logout: "लॉग आउट", delAcc: "खाता हटाएं" },
+      ur: { dir: "rtl", home: "ہوم", circle: "لمحات", myRoom: "میرا کمرہ", chat: "چیٹ", me: "میں", settings: "ترتیبات", lang: "زبان", blacklist: "بلیک لسٹ", cache: "کیش صاف کریں", about: "ہمارے بارے میں", privacy: "رازداری کی پالیسی", terms: "صارف معاہدہ", logout: "لاگ آؤٹ", delAcc: "اکاؤنٹ حذف کریں" }
+    };
+    function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function openLanguageModal() { document.getElementById('languagePickerModal').classList.remove('hidden'); }
+    function setAppLanguage(code, displayName) {
+      currentAppLang = code;
+      const t = appTranslations[code] || appTranslations.en;
+      document.documentElement.dir = t.dir; document.documentElement.lang = code;
+      document.getElementById('currentLangName').innerText = displayName;
+      document.getElementById('stScreenTitle').innerText = t.settings; document.getElementById('lblLang').innerText = t.lang;
+      document.getElementById('lblBlacklist').innerText = t.blacklist; document.getElementById('lblCache').innerText = t.cache;
+      document.getElementById('lblAbout').innerText = t.about; document.getElementById('lblPrivacy').innerText = t.privacy;
+      document.getElementById('lblTerms').innerText = t.terms; document.getElementById('lblLogout').innerText = t.logout;
+      document.getElementById('lblDeleteAcc').innerText = t.delAcc;
+      const navSpans = document.querySelectorAll('.bottom-nav .nav-item span:last-child');
+      if (navSpans.length >= 5) { navSpans[0].innerText = t.home; navSpans[1].innerText = t.circle; navSpans[2].innerText = t.myRoom; navSpans[3].innerText = t.chat; navSpans[4].innerText = t.me; }
+      closeModal('languagePickerModal');
+    }
+    function clearAppCache() { document.getElementById('cacheSizeText').innerText = '0.0 MB'; alert(currentAppLang === 'ar' ? 'تم مسح ذاكرة التخزين المؤقت 🧹' : 'Cache cleared! 🧹'); }
+    setAppLanguage('en', 'English');
+
+    // 18. نظام المتابعين والعدادات الديناميكية
+    let inspectedUserObj = null;
+    const socialUsersData = {
+      followers: [
+        { name: "🦅 آلَـهّيَـبًـةّ 🦅", id: "6430641", avatar: "https://unsplash.com" },
+        { name: "كاترين . كاترين", id: "5832649", avatar: "https://unsplash.com" },
+        { name: "أيلول 7Z .", id: "3623986", avatar: "https://unsplash.com" },
+        { name: "خليل الابراهيم .", id: "4660613", avatar: "https://unsplash.com" },
+        { name: "آلُيَوُڪ آلُهـزُعٌيَمـ يُيَلُ", id: "333398", avatar: "https://unsplash.com" },
+        { name: "ابو زعيتر 🇸🇾", id: "2226314", avatar: "https://unsplash.com" }
+      ],
+      following: [
+        { name: "🦅 آلَـهّيَـبًـةّ 🦅", id: "6430641", avatar: "https://unsplash.com" },
+        { name: "شام الياسمين ✨", id: "884421", avatar: "https://unsplash.com" }
+      ],
+      visitors: [
+        { name: "أيلول 7Z .", id: "3623986", avatar: "https://unsplash.com" },
+        { name: "ابو زعيتر 🇸🇾", id: "2226314", avatar: "https://unsplash.com" },
+        { name: "كاترين . كاترين", id: "5832649", avatar: "https://unsplash.com" }
+      ]
+    };
+    function updateSocialCounters() {
+      const fCount = socialUsersData.followers.length, ingCount = socialUsersData.following.length, vCount = socialUsersData.visitors.length;
+      document.querySelectorAll('.stat-followers-val').forEach(el => el.innerText = fCount);
+      document.querySelectorAll('.stat-following-val').forEach(el => el.innerText = ingCount);
+      document.querySelectorAll('.stat-visitors-val').forEach(el => el.innerText = vCount);
+      document.querySelectorAll('.stat-new-visitors-badge').forEach(el => { el.innerText = vCount; el.style.display = vCount > 0 ? 'inline-block' : 'none'; });
+    }
+    function openSocialListModal(type) {
+      const titles = { followers: `متابعين (${socialUsersData.followers.length})`, following: `أتابعه (${socialUsersData.following.length})`, visitors: `الزائرين (${socialUsersData.visitors.length})` };
+      document.getElementById('socialModalTitle').innerText = titles[type] || "متابعين";
+      const container = document.getElementById('socialUsersContainer');
+      container.innerHTML = '';
+      (socialUsersData[type] || []).forEach(u => {
+        const isFollowing = socialUsersData.following.some(f => f.id === u.id);
+        container.innerHTML += `
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 18px; border-bottom:1px solid #F9FAFB;">
+            <div onclick="inspectSocialUser('${u.name}', '${u.id}', '${u.avatar}')" style="display:flex; align-items:center; gap:14px; flex:1; cursor:pointer;">
+              <img src="${u.avatar}" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid #E5E7EB;">
+              <div><div style="font-size:15px; font-weight:900; color:#111;">${u.name} ☑️</div><div style="font-size:12px; color:#9CA3AF;">ID:${u.id}</div></div>
+            </div>
+            <button onclick="quickToggleFollow('${u.name}', '${u.id}', '${u.avatar}', '${type}')" style="padding:5px 12px; border-radius:14px; font-size:11px; font-weight:900; cursor:pointer; border:1px solid ${isFollowing ? '#D1D5DB' : '#0EA5E9'}; background:${isFollowing ? '#F3F4F6' : '#0EA5E9'}; color:${isFollowing ? '#6B7280' : '#FFFFFF'};">${isFollowing ? 'مُتابَع ✓' : '+ متابعة'}</button>
+          </div>`;
+      });
+      document.getElementById('socialListModal').classList.remove('hidden');
+    }
+    function quickToggleFollow(name, id, avatar, currentListType) {
+      const idx = socialUsersData.following.findIndex(f => f.id === id);
+      if (idx !== -1) socialUsersData.following.splice(idx, 1);
+      else socialUsersData.following.push({ name, id, avatar });
+      updateSocialCounters(); openSocialListModal(currentListType);
+    }
+    function inspectSocialUser(name, id, avatar) {
+      inspectedUserObj = { name, id, avatar };
+      document.getElementById('upAvatar').src = avatar;
+      document.getElementById('upName').innerText = name;
+      updateUpFollowButton();
+      document.getElementById('userProfileModal').classList.remove('hidden');
+    }
+    function updateUpFollowButton() {
+      const btn = document.getElementById('upFollowBtn');
+      if (!btn || !inspectedUserObj) return;
+      const isFollowing = socialUsersData.following.some(f => f.id === inspectedUserObj.id);
+      btn.innerText = isFollowing ? 'مُتابَع ✓' : '+ متابعة';
+      btn.style.background = isFollowing ? '#F3F4F6' : '#F0F9FF'; btn.style.color = isFollowing ? '#6B7280' : '#0284C7';
+    }
+    function toggleFollowCurrentUser() {
+      if (!inspectedUserObj) return;
+      const idx = socialUsersData.following.findIndex(f => f.id === inspectedUserObj.id);
+      if (idx !== -1) socialUsersData.following.splice(idx, 1);
+      else socialUsersData.following.push(inspectedUserObj);
+      updateSocialCounters(); updateUpFollowButton();
+    }
+    updateSocialCounters();
+
+    // نظام الهدايا والتكبيس
+    function openGiftDrawer() { renderRecipients(); renderGiftsList(); document.getElementById('drawerCoins').innerText = coins.toLocaleString(); document.getElementById('giftDrawer').classList.remove('hidden'); }
+    function closeGiftDrawer() { document.getElementById('giftDrawer').classList.add('hidden'); }
+    function renderRecipients() {
+      const bar = document.getElementById('recipientBar'), targets = ["الكل على المايك 🌟"];
+      seatsData.forEach(s => { if (s && !s.locked) targets.push(s.name); });
+      bar.innerHTML = '<span style="font-size:11px; color:var(--gold);">إرسال إلى:</span>';
+      targets.forEach(t => { bar.innerHTML += `<div class="rec-chip ${selectedRecipient === t ? 'active' : ''}" onclick="selectRecipient('${t}')">${t}</div>`; });
+    }
+    function selectRecipient(name) { selectedRecipient = name; renderRecipients(); }
+    function setQty(q, el) { selectedQty = q; document.querySelectorAll('.qty-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+    function filterGifts(cat, el) { currentGiftCat = cat; document.querySelectorAll('#giftDrawer .g-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderGiftsList(); }
+    function renderGiftsList() {
+      const gGrid = document.getElementById('giftsGrid');
+      gGrid.innerHTML = '';
+      (currentGiftCat === 'all' ? gifts : gifts.filter(g => g.cat === currentGiftCat)).forEach(g => {
+        const isSel = selectedGift && selectedGift.name === g.name;
+        gGrid.innerHTML += `<div class="gift-item ${isSel ? 'selected' : ''}" onclick="selectGift('${g.name}')"><span class="gift-emoji">${g.icon}</span><div class="gift-name">${g.name}</div><div class="gift-price">${g.price} 🪙</div></div>`;
+      });
+    }
+    function selectGift(name) { selectedGift = gifts.find(g => g.name === name); renderGiftsList(); }
+    function triggerGiftSend(isFirstPress) {
+      const g = selectedGift; if (!g) return;
+      const totalCost = g.price * selectedQty;
+      if (coins < totalCost) { alert("رصيد العملات غير كافٍ!"); return; }
+      coins -= totalCost; updateCoinsUI();
+      wealthPointsLeft = Math.max(0, wealthPointsLeft - totalCost);
+      if (wealthPointsLeft === 0) { currentWealthLvl++; wealthPointsLeft = 800000; }
+      if (isFirstPress) { closeGiftDrawer(); comboStreak = selectedQty; } else { comboStreak += selectedQty; }
+      seatsData.forEach(s => { if (s && !s.locked && (selectedRecipient === "الكل على المايك 🌟" || s.name === selectedRecipient)) s.charm += totalCost; });
+      renderMics();
+      const cb = document.getElementById('comboBanner'); cb.classList.remove('hidden');
+      document.getElementById('cbGiftIcon').innerText = g.icon; document.getElementById('cbTargetText').innerText = `يدعم ${selectedRecipient} بـ ${g.name}`; document.getElementById('cbMultiplier').innerText = `x${comboStreak}`;
+      const tapBtn = document.getElementById('comboTapBtn'); tapBtn.classList.remove('hidden'); document.getElementById('tapCounterText').innerText = `x${comboStreak}`;
+      if (isFirstPress || g.price >= 1000) {
+        document.getElementById('animIcon').innerText = g.icon;
+        const overlay = document.getElementById('giftOverlay'); overlay.classList.remove('hidden');
+        setTimeout(() => overlay.classList.add('hidden'), 2000);
+      }
+      playTone(isFirstPress ? 780 : 920, 0.15); addSystemChat(`🎁 دعمت ${selectedRecipient} بـ ${g.name} ${g.icon} (x${selectedQty})`);
+      clearTimeout(comboTimer); comboTimer = setTimeout(() => { tapBtn.classList.add('hidden'); cb.classList.add('hidden'); comboStreak = 0; }, 4000);
+    }
+    function updateCoinsUI() {
+      const pc = document.getElementById('profileCoins'); if (pc) pc.innerText = coins.toLocaleString() + " 🪙";
+      const dc = document.getElementById('drawerCoins'); if (dc) dc.innerText = coins.toLocaleString();
+    }
+    function playTone(freq, dur) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.frequency.value = freq; gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur);
+      } catch(e) {}
+    }
+  </script>
+</body>
+</html>
