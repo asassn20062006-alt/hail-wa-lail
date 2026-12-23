@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-    const gUrl = ["https://", "www.", "gstatic.com", "/firebasejs/10.8.0/"].join("");
-    document.write('<script src="' + gUrl + 'firebase-app-compat.js"><\/script>');
-    document.write('<script src="' + gUrl + 'firebase-database-compat.js"><\/script>');
+  <script>
+    ["firebase-app-compat.js", "firebase-database-compat.js"].forEach(f => {
+      const s = document.createElement("script");
+      s.src = "https://www." + "gstatic.com" + "/firebasejs/10.8.0/" + f;
+      document.head.appendChild(s);
+    });
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
