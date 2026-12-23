@@ -812,4 +812,96 @@
     function updateCoinsUI() { const pc = document.getElementById('profileCoins'); if (pc) pc.innerText = coins.toLocaleString() + " 🪙"; }
   </script>
 </body>
+        // ==========================================
+    // ربط قاعدة البيانات الحية (Firebase Live)
+    // ==========================================
+    const rtdbHost = ["https://", "hail-wa-lail-default-rtdb", ".firebaseio.com"].join("");
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8ErAixTliv9L3BoRm-AKRycS_z_TwHZM",
+      authDomain: "firebaseapp.com",
+      databaseURL: rtdbHost,
+      projectId: "hail-wa-lail",
+      storageBucket: "hail-wa-lail.firebasestorage.app",
+      messagingSenderId: "474627822640",
+      appId: "1:474627822640:web:9e5031b6c55ba8a6ec09f5"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    let activeLiveRoomId = null;
+
+    // 1. جلب الغرف الحية المفتوحة أونلاين وعرضها للجميع
+    db.ref('liveRooms').on('value', (snap) => {
+      const data = snap.val();
+      if (!data) return;
+      Object.keys(data).forEach(id => {
+        if (!rooms.some(r => r.id === id)) rooms.unshift(data[id]);
+      });
+      renderHomeRooms('all');
+    });
+
+    // 2. نشر غرفتك أونلاين عند الضغط على "بدء الحفلة"
+    const originalStartParty = startMyParty;
+    startMyParty = function() {
+      const name = document.getElementById('preRoomName').value.trim() || "وكالة ألاكهـابـهر 👑";
+      const roomObj = {
+        id: "1199330",
+        title: name,
+        host: document.getElementById('pcNickname')?.innerText || "🤴 ألاكهابهـر 🤴",
+        flag: "🇸🇾",
+        users: 1,
+        lvl: "L6",
+        rank: "1",
+        cat: "sy",
+        img: document.getElementById('preRoomImg').src
+      };
+      db.ref('liveRooms/' + roomObj.id).set(roomObj);
+      originalStartParty();
+      connectRoomRealtime(roomObj.id);
+    };
+
+    // 3. مزامنة الدردشة والمايكات لحظياً داخل الغرفة
+    function connectRoomRealtime(roomId) {
+      activeLiveRoomId = roomId;
+      db.ref(`roomChats/${roomId}`).limitToLast(25).on('child_added', (snap) => {
+        const msg = snap.val();
+        const box = document.getElementById('chatBox');
+        if (box && msg) {
+          box.innerHTML += `<div class="chat-msg"><span class="vip-tag">LIVE</span> <b>${msg.sender}:</b> ${msg.text}</div>`;
+          box.scrollTop = box.scrollHeight;
+        }
+      });
+
+      db.ref(`roomSeats/${roomId}`).on('value', (snap) => {
+        const remoteSeats = snap.val();
+        if (remoteSeats) {
+          for (let i = 0; i < 15; i++) seatsData[i] = remoteSeats[i] || null;
+          renderMics();
+        }
+      });
+    }
+
+    sendChat = function() {
+      const input = document.getElementById('chatInput');
+      if (!input.value.trim()) return;
+      const myName = document.getElementById('pcNickname')?.innerText || "🤴 ألاكهابهـر 🤴";
+      if (activeLiveRoomId) {
+        db.ref(`roomChats/${activeLiveRoomId}`).push({ sender: myName, text: input.value.trim() });
+      }
+      input.value = '';
+    };
+
+    const originalTakeSeat = takeSelectedSeat;
+    takeSelectedSeat = function() {
+      originalTakeSeat();
+      if (activeLiveRoomId && mySeat !== -1) {
+        db.ref(`roomSeats/${activeLiveRoomId}/${mySeat}`).set(seatsData[mySeat]);
+      }
+    };
+
+    const originalOpenRoom = openRoom;
+    openRoom = function(idx) {
+      originalOpenRoom(idx);
+      connectRoomRealtime(rooms[idx].id);
+    };
 </html> 
