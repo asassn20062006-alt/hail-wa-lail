@@ -663,4 +663,149 @@
     function changeRoomThemeBg() { bgIdx = (bgIdx + 1) % roomBgs.length; document.getElementById('editRoomBgName').innerText = roomBgs[bgIdx].name + " <"; document.getElementById('voiceRoom').style.background = roomBgs[bgIdx].css; }
     function saveRoomEdits() { currentRoomData.title = document.getElementById('editRoomTitleDisplay').innerText; currentRoomData.welcome = document.getElementById('editRoomWelcomeDisplay').innerText; document.getElementById('vrTitle').innerText = currentRoomData.title; document.getElementById('entranceBanner').innerText = `👑 ${currentRoomData.welcome}`; closeModal('editRoomModal'); }
     function openEmojiDrawer() { renderEmojis('general'); document.getElementById('emojiModal').classList.remove('hidden'); }
-    function renderEmojis(cat, el) { if (el) { document.querySelectorAll('#emojiModal .g-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } const g = document.getElementById('emojiGrid
+        function renderEmojis(cat, el) {
+      if (el) { document.querySelectorAll('#emojiModal .g-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+      const g = document.getElementById('emojiGrid'); g.innerHTML = '';
+      (emojisData[cat] || []).forEach(i => g.innerHTML += `<div class="emoji-cell" onclick="sendMicEmoji('${i.icon}')"><div style="font-size:26px;">${i.icon}</div><div style="font-size:10px;color:#ccc;">${i.name}</div></div>`);
+    }
+    function sendMicEmoji(icon) { closeModal('emojiModal'); const c = document.getElementById(`micCircle-${mySeat !== -1 ? mySeat : 0}`); if (c) { const p = document.createElement('div'); p.className = 'mic-emoji-pop'; p.innerText = icon; c.appendChild(p); setTimeout(() => p.remove(), 2500); } }
+    function toggleMic() { micMuted = !micMuted; document.getElementById('micToggle').innerText = micMuted ? '🔇' : '🎙️'; if (mySeat !== -1 && seatsData[mySeat]) { seatsData[mySeat].speaking = !micMuted; renderMics(); } }
+    function sendChat() { const i = document.getElementById('chatInput'); if (!i.value.trim()) return; const b = document.getElementById('chatBox'); b.innerHTML += `<div class="chat-msg"><span class="vip-tag">VIP 9</span> <b>أنت:</b> ${i.value}</div>`; i.value = ''; b.scrollTop = b.scrollHeight; }
+
+    // Profile, Store, Backpack, Aristocracy, Levels, Badges, Wallet, Rank, Settings, Social
+    const profileInventoryData = { gifts: [{ icon: "🔫", name: "Bubble Gun", qty: "x1" }, { icon: "🐯", name: "Tiger", qty: "x3" }, { icon: "🔥", name: "Love Fire", qty: "x27" }, { icon: "🌳", name: "Money Tree", qty: "x2" }], frames: [{ icon: "👑", name: "إطار الملك", qty: "دائم" }], rides: [{ icon: "🏎️", name: "فيراري", qty: "VIP" }], badges: [{ icon: "🛡️", name: "حامي", qty: "LV 17" }] };
+    function renderProfileInventory(cat, el) { if (el) { document.querySelectorAll('.dp-inv-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } const g = document.getElementById('dpInventoryGrid'); g.innerHTML = ''; (profileInventoryData[cat] || []).forEach(i => g.innerHTML += `<div class="dp-inv-card"><div style="font-size:28px;">${i.icon}</div><div style="font-size:9px;color:#D1D5DB;">${i.name}</div><div style="font-size:11px;font-weight:900;color:#FBBF24;">${i.qty}</div></div>`); }
+    function openFullProfile() { renderProfileInventory('gifts'); document.getElementById('fullProfileModal').classList.remove('hidden'); }
+    function openPersonalCenter() { document.getElementById('personalCenterModal').classList.remove('hidden'); }
+    function editPcField(id, msg) { const v = prompt(msg, document.getElementById(id).innerText); if (v) document.getElementById(id).innerText = v; }
+    function previewPcAvatar(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { document.getElementById('pcAvatarPreview').src = ev.target.result; document.querySelectorAll('.dp-avatar, .my-avatar').forEach(img => img.src = ev.target.result); }; r.readAsDataURL(f); }
+    function addAlbumPhoto(e) { const f = e.target.files[0]; if (!f) return; const g = document.getElementById('pcAlbumGrid'); if (g.querySelectorAll('.pc-album-img').length >= 5) return; const r = new FileReader(); r.onload = ev => { const img = document.createElement('img'); img.src = ev.target.result; img.className = 'pc-album-img'; g.insertBefore(img, g.lastElementChild); }; r.readAsDataURL(f); }
+    function savePersonalCenter() { closeModal('personalCenterModal'); alert("تم الحفظ ✅"); }
+
+    let currentStoreCat = 'frames', selectedStoreItem = null, currentBpCat = 'frames', selectedBpIdx = 0;
+    const storeCatalog = { frames: [{ name: "Bengal", icon: "👑", price: 9999, color: "#FFD700" }, { name: "Star", icon: "🌟", price: 19999, color: "#F59E0B" }, { name: "Unicorn", icon: "🦄", price: 9999, color: "#EC4899" }], rides: [{ name: "فيراري", icon: "🏎️", price: 25000, color: "#EF4444" }, { name: "أسد ملكي", icon: "🦁", price: 35000, color: "#F59E0B" }] };
+    const myBackpack = { frames: [], rides: [] };
+    function openRoyalStore() { document.getElementById('stUserCoins').innerText = coins.toLocaleString(); switchStoreTab('frames'); document.getElementById('royalStoreModal').classList.remove('hidden'); }
+    function switchStoreTab(cat, el) { currentStoreCat = cat; if (el) { document.querySelectorAll('#royalStoreModal .st-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } selectedStoreItem = storeCatalog[cat][0]; renderStoreGrid(); }
+    function renderStoreGrid() { const g = document.getElementById('storeItemsGrid'); g.innerHTML = ''; (storeCatalog[currentStoreCat] || []).forEach(i => g.innerHTML += `<div class="st-item ${selectedStoreItem && selectedStoreItem.name === i.name ? 'selected' : ''}" onclick="selectedStoreItem=storeCatalog[currentStoreCat].find(x=>x.name==='${i.name}');renderStoreGrid();"><div style="font-size:32px;margin-bottom:6px;">${i.icon}</div><div style="font-size:11px;font-weight:700;">${i.name}</div><div style="font-size:11px;color:#FFD700;">🪙 ${i.price}</div></div>`); if (selectedStoreItem) { document.getElementById('stFramePreview').innerText = selectedStoreItem.icon; document.getElementById('stFramePreview').style.borderColor = selectedStoreItem.color; } }
+    function buySelectedStoreItem() { if (!selectedStoreItem || coins < selectedStoreItem.price) { alert("الرصيد غير كافٍ!"); return; } coins -= selectedStoreItem.price; updateCoinsUI(); document.getElementById('stUserCoins').innerText = coins.toLocaleString(); myBackpack[currentStoreCat].push({ ...selectedStoreItem, duration: "30 يوم", equipped: false }); alert("تم الشراء والحفظ في حقيبة الظهر 🎒"); }
+    function openBackpackModal() { switchBackpackTab('frames'); document.getElementById('backpackModal').classList.remove('hidden'); }
+    function switchBackpackTab(cat, el) { currentBpCat = cat; selectedBpIdx = 0; if (el) { document.querySelectorAll('#backpackModal .st-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } renderBackpackGrid(); }
+    function renderBackpackGrid() {
+      const g = document.getElementById('backpackItemsGrid'), p = document.getElementById('bpFramePreview'), f = document.getElementById('bpEquipFooter'), items = myBackpack[currentBpCat] || []; g.innerHTML = '';
+      if (items.length === 0) { p.classList.add('hidden'); f.classList.add('hidden'); g.style.display = 'flex'; g.style.flex = '1'; g.style.alignItems = 'center'; g.style.justifyContent = 'center'; g.innerHTML = `<div style="text-align:center;"><div style="font-size:58px;">📦</div><div style="color:#8E8E93;font-weight:700;margin-top:8px;">لايوجد بيانات</div></div>`; return; }
+      g.style.display = 'grid'; p.classList.remove('hidden'); f.classList.remove('hidden');
+      items.forEach((it, idx) => g.innerHTML += `<div class="st-item ${selectedBpIdx === idx ? 'selected' : ''}" onclick="selectedBpIdx=${idx};renderBackpackGrid();"><div style="font-size:32px;">${it.icon}</div><div style="font-size:11px;">${it.name}</div><div style="font-size:10px;color:#10B981;">${it.equipped ? 'مُرتدى ✅' : it.duration}</div></div>`);
+      if (items[selectedBpIdx]) p.innerText = items[selectedBpIdx].icon;
+    }
+    function equipSelectedBackpackItem() { const items = myBackpack[currentBpCat]; if (items[selectedBpIdx]) { items.forEach((x, i) => x.equipped = (i === selectedBpIdx)); renderBackpackGrid(); alert("تم الارتداء ✨"); } }
+
+    let currentVipLevel = 1;
+    function openAristocracyModal() { document.getElementById('aristocracyModal').classList.remove('hidden'); }
+    function selectVipTier(lvl, el) { currentVipLevel = lvl; document.querySelectorAll('.ar-v-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); document.getElementById('arRomanNum').innerText = ["I","II","III","IV","V","VI"][lvl-1]; }
+    function joinAristocracy() { document.getElementById('arStatusText').innerHTML = `<span style="color:#10B981;">مُفعّل حالياً (VIP ${currentVipLevel}) 👑</span>`; alert("تم تفعيل الاستقراطية 🎉"); }
+
+    function openWealthLevelModal() { document.getElementById('wealthLevelModal').classList.remove('hidden'); }
+    function switchWealthTab(type, el) {
+      document.querySelectorAll('.lv-tab').forEach(t => t.classList.remove('active')); el.classList.add('active');
+      const m = document.getElementById('wealthLevelModal'), s = document.getElementById('lvShieldCard');
+      if (type === 'wealth') { m.style.background = '#121316'; s.style.background = 'linear-gradient(180deg,#38BDF8,#0284C7)'; document.getElementById('currentLvText').innerText = `Lv.${currentWealthLvl}`; document.getElementById('nextLvBadge').innerText = `Lv.${currentWealthLvl+1}`; document.getElementById('wealthRemainingPoints').innerText = wealthPointsLeft; document.getElementById('lvTypeLabel').innerText = 'ثروة الترقية إلى'; }
+      else if (type === 'charm') { m.style.background = 'linear-gradient(180deg,#241030,#14091C)'; s.style.background = 'linear-gradient(180deg,#FB7185,#E11D48)'; document.getElementById('currentLvText').innerText = 'Lv.11'; document.getElementById('nextLvBadge').innerText = 'Lv.12'; document.getElementById('wealthRemainingPoints').innerText = '551693'; document.getElementById('lvTypeLabel').innerText = 'جاذبية الترقية إلى'; }
+      else { m.style.background = 'linear-gradient(180deg,#111827,#090D16)'; s.style.background = 'linear-gradient(180deg,#94A3B8,#334155)'; document.getElementById('currentLvText').innerText = 'Lv.17'; document.getElementById('nextLvBadge').innerText = 'Lv.18'; document.getElementById('wealthRemainingPoints').innerText = '3743600'; document.getElementById('lvTypeLabel').innerText = 'غرفة الترقية إلى'; }
+    }
+
+    const badgesCatalog = { achievement: [{ icon: "🦁", name: "RechargeStar", unlocked: true }, { icon: "👑", name: "WealthStar", unlocked: true }, { icon: "💖", name: "CharmStar", unlocked: true }, { icon: "🎰", name: "Roulette", unlocked: false }], special: [{ icon: "🏆", name: "Founder", unlocked: true }] };
+    function openMyBadgesModal() { switchBadgesTab('achievement'); document.getElementById('myBadgesModal').classList.remove('hidden'); }
+    function switchBadgesTab(cat, el) { if (el) { document.querySelectorAll('.bd-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } const g = document.getElementById('badgesGrid'); g.innerHTML = ''; (badgesCatalog[cat] || []).forEach(b => g.innerHTML += `<div class="bd-card ${b.unlocked ? '' : 'locked'}"><div style="font-size:48px;margin-bottom:8px;">${b.icon}</div><div style="font-weight:900;">${b.name}</div></div>`); }
+
+    function openWalletModal() { document.getElementById('wlBalanceText').innerText = coins.toLocaleString(); document.getElementById('walletModal').classList.remove('hidden'); }
+    function rechargePack(amt, p) { coins += amt; updateCoinsUI(); document.getElementById('wlBalanceText').innerText = coins.toLocaleString(); alert(`تم شحن ${amt.toLocaleString()} عملة (${p}) 🪙`); }
+
+    let currentRankCat = 'wealth';
+    const leaderboardData = {
+      wealth: [{ name: "🤴 ألاكهابهـر 🤴", flag: "🇶🇦", lvl: "46", score: "35.4M", avatar: "https://unsplash.com" }, { name: "أبو حمزة ☠️", flag: "🇪🇬", lvl: "29", score: "20M", avatar: "https://unsplash.com" }, { name: "...karma", flag: "🇸🇦", lvl: "24", score: "929.4K", avatar: "https://unsplash.com" }, { name: "ألعشير", flag: "🇸🇾", lvl: "22", score: "2.3M", avatar: "https://unsplash.com" }],
+      charm: [{ name: "شام ✨", flag: "🇸🇾", lvl: "35", score: "18.2M", avatar: "https://unsplash.com" }, { name: "أميرة 👑", flag: "🇸🇦", lvl: "28", score: "12.5M", avatar: "https://unsplash.com" }, { name: "نور 💖", flag: "🇱🇧", lvl: "21", score: "7.4M", avatar: "https://unsplash.com" }],
+      room: [{ name: "وكالة ألاكهـابـهر 👑", flag: "🇸🇾", lvl: "L6", score: "85.0M", avatar: "https://unsplash.com" }, { name: "ديوانية الملوك", flag: "🇸🇦", lvl: "L5", score: "42.1M", avatar: "https://unsplash.com" }, { name: "سهرة الشام", flag: "🇸🇾", lvl: "L4", score: "19.8M", avatar: "https://unsplash.com" }]
+    };
+    function openLeaderboardModal() { renderLeaderboard(); document.getElementById('leaderboardModal').classList.remove('hidden'); }
+    function switchRankCat(cat, el) { currentRankCat = cat; document.querySelectorAll('.rk-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderLeaderboard(); }
+    function switchRankTime(t, el) { document.querySelectorAll('.rk-t-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+    function renderLeaderboard() {
+      const list = leaderboardData[currentRankCat], p1 = list[0], p2 = list[1], p3 = list[2];
+      document.getElementById('rkPodiumArea').innerHTML = `
+        <div class="rk-pod-card"><img src="${p3.avatar}" class="rk-pod-avatar"><div style="font-size:12px;font-weight:900;">${p3.name}</div><div style="font-size:12px;color:#FDE68A;">🪙 ${p3.score}</div></div>
+        <div class="rk-pod-card" style="transform:translateY(-14px);"><img src="${p1.avatar}" class="rk-pod-avatar"><div style="font-size:13px;font-weight:900;">${p1.name}</div><div style="font-size:13px;color:#FFD700;">🪙 ${p1.score}</div></div>
+        <div class="rk-pod-card"><img src="${p2.avatar}" class="rk-pod-avatar"><div style="font-size:12px;font-weight:900;">${p2.name}</div><div style="font-size:12px;color:#FDE68A;">🪙 ${p2.score}</div></div>`;
+      const rest = document.getElementById('rkRestList'); rest.innerHTML = '';
+      list.slice(3).forEach((it, idx) => rest.innerHTML += `<div class="rk-list-row"><span>${idx+4}. ${it.name} ${it.flag}</span><span style="color:#FDE68A;">🪙 ${it.score}</span></div>`);
+    }
+
+    let currentAppLang = 'en';
+    const appTranslations = {
+      en: { dir: "ltr", home: "Home", circle: "Moments", myRoom: "My Room", chat: "Chat", me: "Me", settings: "Settings", lang: "Language", blacklist: "Blacklist", cache: "Clear Cache", about: "About Hail & Lail", privacy: "Privacy Policy", terms: "User Agreement", logout: "Log Out", delAcc: "Delete Account" },
+      ar: { dir: "rtl", home: "صفحة رئيسي", circle: "دائرة", myRoom: "غرفتي", chat: "دردشة", me: "عندي", settings: "الاعدادات", lang: "اللغة", blacklist: "القائمة المحظورة", cache: "مسح ذاكرة التخزين المؤقت", about: "حول هيل وليل", privacy: "سياسة الخصوصية", terms: "اتفاقية المستخدم", logout: "تسجيل الخروج", delAcc: "حذف الحساب" },
+      tr: { dir: "ltr", home: "Ana Sayfa", circle: "Anlar", myRoom: "Odam", chat: "Sohbet", me: "Ben", settings: "Ayarlar", lang: "Dil", blacklist: "Kara Liste", cache: "Önbelleği Temizle", about: "Hakkında", privacy: "Gizlilik", terms: "Sözleşme", logout: "Çıkış", delAcc: "Hesabı Sil" },
+      fr: { dir: "ltr", home: "Accueil", circle: "Moments", myRoom: "Ma Salle", chat: "Discussion", me: "Moi", settings: "Paramètres", lang: "Langue", blacklist: "Liste noire", cache: "Vider le cache", about: "À propos", privacy: "Confidentialité", terms: "Conditions", logout: "Déconnexion", delAcc: "Supprimer" }
+    };
+    function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
+    function openLanguageModal() { document.getElementById('languagePickerModal').classList.remove('hidden'); }
+    function setAppLanguage(code, name) {
+      currentAppLang = code; const t = appTranslations[code] || appTranslations.en;
+      document.documentElement.dir = t.dir; document.getElementById('currentLangName').innerText = name;
+      document.getElementById('stScreenTitle').innerText = t.settings; document.getElementById('lblLang').innerText = t.lang;
+      document.getElementById('lblBlacklist').innerText = t.blacklist; document.getElementById('lblCache').innerText = t.cache;
+      document.getElementById('lblAbout').innerText = t.about; document.getElementById('lblPrivacy').innerText = t.privacy;
+      document.getElementById('lblTerms').innerText = t.terms; document.getElementById('lblLogout').innerText = t.logout; document.getElementById('lblDeleteAcc').innerText = t.delAcc;
+      const navSpans = document.querySelectorAll('.bottom-nav .nav-item span:last-child');
+      if (navSpans.length >= 5) { navSpans[0].innerText = t.home; navSpans[1].innerText = t.circle; navSpans[2].innerText = t.myRoom; navSpans[3].innerText = t.chat; navSpans[4].innerText = t.me; }
+      closeModal('languagePickerModal');
+    }
+    function clearAppCache() { document.getElementById('cacheSizeText').innerText = '0.0 MB'; alert('Cache cleared! 🧹'); }
+    setAppLanguage('en', 'English');
+
+    let inspectedUserObj = null;
+    const socialUsersData = {
+      followers: [{ name: "🦅 آلَـهّيَـبًـةّ 🦅", id: "6430641", avatar: "https://unsplash.com" }, { name: "كاترين", id: "5832649", avatar: "https://unsplash.com" }, { name: "أيلول 7Z", id: "3623986", avatar: "https://unsplash.com" }],
+      following: [{ name: "🦅 آلَـهّيَـبًـةّ 🦅", id: "6430641", avatar: "https://unsplash.com" }],
+      visitors: [{ name: "أيلول 7Z", id: "3623986", avatar: "https://unsplash.com" }, { name: "ابو زعيتر 🇸🇾", id: "2226314", avatar: "https://unsplash.com" }]
+    };
+    function updateSocialCounters() {
+      document.querySelectorAll('.stat-followers-val').forEach(e => e.innerText = socialUsersData.followers.length);
+      document.querySelectorAll('.stat-following-val').forEach(e => e.innerText = socialUsersData.following.length);
+      document.querySelectorAll('.stat-visitors-val').forEach(e => e.innerText = socialUsersData.visitors.length);
+      document.querySelectorAll('.stat-new-visitors-badge').forEach(e => e.innerText = socialUsersData.visitors.length);
+    }
+    function openSocialListModal(type) {
+      document.getElementById('socialModalTitle').innerText = `${type} (${socialUsersData[type].length})`;
+      const c = document.getElementById('socialUsersContainer'); c.innerHTML = '';
+      socialUsersData[type].forEach(u => {
+        const isF = socialUsersData.following.some(f => f.id === u.id);
+        c.innerHTML += `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #F9FAFB;"><div onclick="inspectSocialUser('${u.name}','${u.id}','${u.avatar}')" style="display:flex;align-items:center;gap:12px;cursor:pointer;"><img src="${u.avatar}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;"><div><div style="font-weight:900;color:#111;">${u.name} ☑️</div><div style="font-size:12px;color:#9CA3AF;">ID:${u.id}</div></div></div><button onclick="quickToggleFollow('${u.name}','${u.id}','${u.avatar}','${type}')" style="padding:5px 12px;border-radius:14px;border:none;background:${isF?'#E5E7EB':'#0EA5E9'};color:${isF?'#374151':'#FFF'};font-weight:900;">${isF?'مُتابَع ✓':'+ متابعة'}</button></div>`;
+      });
+      document.getElementById('socialListModal').classList.remove('hidden');
+    }
+    function quickToggleFollow(name, id, avatar, type) { const idx = socialUsersData.following.findIndex(f => f.id === id); if (idx !== -1) socialUsersData.following.splice(idx, 1); else socialUsersData.following.push({ name, id, avatar }); updateSocialCounters(); openSocialListModal(type); }
+    function inspectSocialUser(name, id, avatar) { inspectedUserObj = { name, id, avatar }; document.getElementById('upAvatar').src = avatar; document.getElementById('upName').innerText = name; updateUpFollowButton(); document.getElementById('userProfileModal').classList.remove('hidden'); }
+    function updateUpFollowButton() { const b = document.getElementById('upFollowBtn'); if (!b || !inspectedUserObj) return; const isF = socialUsersData.following.some(f => f.id === inspectedUserObj.id); b.innerText = isF ? 'مُتابَع ✓' : '+ متابعة'; }
+    function toggleFollowCurrentUser() { if (!inspectedUserObj) return; const idx = socialUsersData.following.findIndex(f => f.id === inspectedUserObj.id); if (idx !== -1) socialUsersData.following.splice(idx, 1); else socialUsersData.following.push(inspectedUserObj); updateSocialCounters(); updateUpFollowButton(); }
+    updateSocialCounters();
+
+    function openGiftDrawer() { const bar = document.getElementById('recipientBar'); bar.innerHTML = ''; seatsData.forEach(s => { if (s && !s.locked) bar.innerHTML += `<div class="rec-chip ${selectedRecipient===s.name?'active':''}" onclick="selectedRecipient='${s.name}';openGiftDrawer();">${s.name}</div>`; }); renderGiftsList(); document.getElementById('drawerCoins').innerText = coins.toLocaleString(); document.getElementById('giftDrawer').classList.remove('hidden'); }
+    function closeGiftDrawer() { document.getElementById('giftDrawer').classList.add('hidden'); }
+    function setQty(q, el) { selectedQty = q; document.querySelectorAll('.qty-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+    function filterGifts(cat, el) { currentGiftCat = cat; document.querySelectorAll('#giftDrawer .g-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderGiftsList(); }
+    function renderGiftsList() { const g = document.getElementById('giftsGrid'); g.innerHTML = ''; (currentGiftCat === 'all' ? gifts : gifts.filter(x => x.cat === currentGiftCat)).forEach(item => g.innerHTML += `<div class="gift-item ${selectedGift.name===item.name?'selected':''}" onclick="selectedGift=gifts.find(x=>x.name==='${item.name}');renderGiftsList();"><span style="font-size:26px;display:block;">${item.icon}</span><div style="font-size:10px;font-weight:700;">${item.name}</div><div style="font-size:10px;color:var(--gold);">${item.price} 🪙</div></div>`); }
+    function triggerGiftSend(isFirst) {
+      const cost = selectedGift.price * selectedQty; if (coins < cost) { alert("الرصيد غير كافٍ!"); return; }
+      coins -= cost; updateCoinsUI(); wealthPointsLeft = Math.max(0, wealthPointsLeft - cost);
+      if (isFirst) { closeGiftDrawer(); comboStreak = selectedQty; } else comboStreak += selectedQty;
+      seatsData.forEach(s => { if (s && !s.locked && s.name === selectedRecipient) s.charm += cost; }); renderMics();
+      document.getElementById('comboBanner').classList.remove('hidden'); document.getElementById('cbGiftIcon').innerText = selectedGift.icon; document.getElementById('cbTargetText').innerText = `يدعم ${selectedRecipient}`; document.getElementById('cbMultiplier').innerText = `x${comboStreak}`;
+      document.getElementById('comboTapBtn').classList.remove('hidden'); document.getElementById('tapCounterText').innerText = `x${comboStreak}`;
+      document.getElementById('animIcon').innerText = selectedGift.icon; document.getElementById('giftOverlay').classList.remove('hidden'); setTimeout(() => document.getElementById('giftOverlay').classList.add('hidden'), 1800);
+      clearTimeout(comboTimer); comboTimer = setTimeout(() => { document.getElementById('comboTapBtn').classList.add('hidden'); document.getElementById('comboBanner').classList.add('hidden'); comboStreak = 0; }, 4000);
+    }
+    function updateCoinsUI() { const pc = document.getElementById('profileCoins'); if (pc) pc.innerText = coins.toLocaleString() + " 🪙"; }
+  </script>
+</body>
+</html> 
