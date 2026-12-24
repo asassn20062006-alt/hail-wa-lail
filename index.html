@@ -487,9 +487,288 @@
           <div class="t16-circle"><svg viewBox="0 0 24 24"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1l5 3V6L5 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg></div>
           <span>إعلان</span>
         </div>
-        <div class="t16-item" onclick="alert('القائمة السوداء فارغة')">
-          <div class="t16-circle"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3
-            <script>
+        <script>
+  let myDiamonds = 5000;
+  let myBeans = 1500;
+  let roomTarget = 4500;
+  let activeUser = 'زائر ملكي';
+  let chosenGift = { emoji: '🌹', name: 'وردة ملكية', price: 10 };
+  let giftQty = 1;
+  let micMuted = false, chatShown = true, zoomMode = false, isRoomLocked = false;
+
+  const micSvg = '<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>';
+
+  const seats = [
+    { id: 1, name: 'الأكهابهر 👑', icon: '👑', score: 1250, active: true },
+    { id: 2, name: 'شام ✨', icon: '👩🏻', score: 430, active: true },
+    { id: 3, name: 'مايك 3', icon: micSvg, score: 0, active: false },
+    { id: 4, name: 'مايك 4', icon: micSvg, score: 0, active: false },
+    { id: 5, name: 'مايك 5', icon: micSvg, score: 0, active: false },
+    { id: 6, name: 'مايك 6', icon: micSvg, score: 0, active: false },
+    { id: 7, name: 'مايك 7', icon: micSvg, score: 0, active: false },
+    { id: 8, name: 'مايك 8', icon: micSvg, score: 0, active: false },
+    { id: 9, name: 'مايك 9', icon: micSvg, score: 0, active: false },
+    { id: 10, name: 'مايك 10', icon: micSvg, score: 0, active: false },
+    { id: 11, name: 'مايك 11', icon: micSvg, score: 0, active: false },
+    { id: 12, name: 'مايك 12', icon: micSvg, score: 0, active: false },
+    { id: 13, name: 'مايك 13', icon: micSvg, score: 0, active: false },
+    { id: 14, name: 'مايك 14', icon: micSvg, score: 0, active: false },
+    { id: 15, name: 'مايك 15', icon: micSvg, score: 0, active: false }
+  ];
+
+  function buildSeats() {
+    const grid = document.getElementById('seats-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    seats.forEach(s => {
+      const node = document.createElement('div');
+      node.className = 'seat-node';
+      node.id = 'seat-node-' + s.id;
+      node.onclick = function() { onSeatTap(s); };
+      node.innerHTML =
+        '<div class="seat-ring ' + (s.active ? 'speaking' : '') + '">' + s.icon + '</div>' +
+        '<div class="seat-label">' + s.name + '</div>' +
+        (s.active ? '<div class="seat-score">' + s.score + ' 💎</div>' : '');
+      grid.appendChild(node);
+    });
+  }
+
+  function onSeatTap(s) {
+    if (s.active) {
+      document.getElementById('p-card-ico').innerText = s.icon;
+      document.getElementById('p-card-name').innerText = s.name;
+      document.getElementById('p-card-score').innerText = 'الكاريزما: ' + s.score + ' 💎';
+      document.getElementById('profile-sheet').classList.remove('hidden');
+    } else {
+      seats.forEach(x => {
+        if (x.name === activeUser) {
+          x.active = false;
+          x.name = 'مايك ' + x.id;
+          x.icon = micSvg;
+          x.score = 0;
+        }
+      });
+      s.active = true;
+      s.name = activeUser;
+      s.icon = '😎';
+      s.score = 0;
+      buildSeats();
+      pushNotice('صعد <b>' + activeUser + '</b> على المايك رقم ' + s.id);
+    }
+  }
+
+  function triggerMicReaction(emoji) {
+    document.getElementById('react-sheet').classList.add('hidden');
+    const userSeat = seats.find(s => s.name === activeUser) || seats[0];
+    const el = document.getElementById('seat-node-' + userSeat.id);
+    if (el) {
+      const b = document.createElement('div');
+      b.className = 'seat-reaction-bubble';
+      b.innerText = emoji;
+      el.appendChild(b);
+      setTimeout(() => b.remove(), 1500);
+    }
+  }
+
+  function startApp(type) {
+    activeUser = type;
+    const profName = document.getElementById('prof-name');
+    if (profName) profName.innerText = activeUser;
+    const splash = document.getElementById('splash-login');
+    if (splash) splash.classList.add('hidden');
+    buildSeats();
+  }
+
+  function goTab(t) {
+    ['home', 'agencies', 'messages', 'profile'].forEach(v => {
+      document.getElementById('view-' + v).classList.add('hidden');
+      document.getElementById('dock-' + v).classList.remove('active');
+    });
+    document.getElementById('view-' + t).classList.remove('hidden');
+    document.getElementById('dock-' + t).classList.add('active');
+  }
+
+  function enterRoom(title, id) {
+    document.getElementById('rv-name').innerText = title;
+    document.getElementById('rv-meta').innerText = 'ID: ' + id + ' • 65ms';
+    document.getElementById('room-view').classList.remove('hidden');
+    pushNotice('👑 دخل <b>' + activeUser + '</b> إلى الغرفة!');
+  }
+
+  function createRoomPrompt() {
+    const name = prompt('اكتب اسم غرفتك الجديدة في هيل وليل:');
+    if (name) enterRoom(name, Math.floor(100000 + Math.random() * 900000));
+  }
+
+  function postChat() {
+    const inp = document.getElementById('rv-input');
+    if (!inp.value.trim()) return;
+    const stream = document.getElementById('rv-chat');
+    const card = document.createElement('div');
+    card.className = 'msg-card';
+    card.innerHTML = '<span class="badge-lvl">Lv.24</span> <span class="badge-vip">VIP 4</span> <b>' + activeUser + ':</b> ' + inp.value;
+    stream.appendChild(card);
+    stream.scrollTop = stream.scrollHeight;
+    inp.value = '';
+  }
+
+  function pushNotice(html) {
+    const stream = document.getElementById('rv-chat');
+    const card = document.createElement('div');
+    card.className = 'msg-card';
+    card.innerHTML = '<span class="badge-vip">إشعار</span> ' + html;
+    stream.appendChild(card);
+    stream.scrollTop = stream.scrollHeight;
+  }
+
+  function toggleMicMute() {
+    micMuted = !micMuted;
+    const btn = document.getElementById('btn-mute');
+    btn.style.background = micMuted ? '#D32F2F' : 'rgba(255,255,255,0.09)';
+  }
+
+  function openGifts() {
+    document.getElementById('g-sheet-bal').innerText = myDiamonds;
+    document.getElementById('gifts-sheet').classList.remove('hidden');
+  }
+
+  function pickGift(el, emoji, name, price) {
+    document.querySelectorAll('.g-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+    chosenGift = { emoji, name, price };
+  }
+
+  function setQty(el, q) {
+    document.querySelectorAll('.qty-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    giftQty = q;
+  }
+
+  function fireGift() {
+    const totalCost = chosenGift.price * giftQty;
+    if (myDiamonds < totalCost) return alert('رصيد الألماس غير كافٍ! اشحن من صفحة أنا.');
+    myDiamonds -= totalCost;
+    myBeans += Math.floor(totalCost * 0.5);
+    roomTarget += totalCost;
+    refreshBalances();
+    document.getElementById('gifts-sheet').classList.add('hidden');
+
+    seats[0].score += totalCost;
+    buildSeats();
+
+    const fx = document.createElement('div');
+    fx.id = 'gift-overlay-fx';
+    fx.innerHTML = '<div style="font-size: 76px;">' + chosenGift.emoji + '</div><div style="background: rgba(0,0,0,0.85); color: var(--gold); padding: 5px 15px; border-radius: 20px; font-weight: 800; font-size: 13px; border: 1px solid var(--gold);">' + activeUser + ' أرسل ' + chosenGift.name + ' x' + giftQty + '</div>';
+    document.body.appendChild(fx);
+    setTimeout(() => fx.remove(), 2400);
+
+    pushNotice('🎁 أرسل <b>' + activeUser + '</b> هدية <b>' + chosenGift.name + ' ' + chosenGift.emoji + ' (x' + giftQty + ')</b>!');
+  }
+
+  function spinLuckyWheel() {
+    if (myDiamonds < 100) return alert('تحتاج 100 ألماسة للعب!');
+    myDiamonds -= 100;
+    const prizes = [0, 50, 200, 500, 1000];
+    const win = prizes[Math.floor(Math.random() * prizes.length)];
+    myDiamonds += win;
+    refreshBalances();
+    alert(win > 0 ? '🎉 مبروك! ربحت ' + win + ' ألماسة من عجلة الحظ!' : 'حظ أوفر في المرة القادمة!');
+  }
+
+  function refreshBalances() {
+    document.getElementById('hdr-diamonds').innerText = myDiamonds;
+    document.getElementById('prof-diamonds').innerText = myDiamonds;
+    document.getElementById('hdr-beans').innerText = myBeans;
+    document.getElementById('prof-beans').innerText = myBeans;
+    document.getElementById('target-val').innerText = roomTarget;
+    document.getElementById('target-bar').style.width = Math.min(100, (roomTarget / 10000) * 100) + '%';
+  }
+
+  function rechargeGems(n) {
+    myDiamonds += n;
+    refreshBalances();
+    alert('تم شحن ' + n + ' ألماسة عبر الوكيل 💎');
+  }
+
+  function exchangeBeans() {
+    if (myBeans < 100) return alert('الحد الأدنى للتحويل 100 فاصوليا');
+    myDiamonds += myBeans;
+    myBeans = 0;
+    refreshBalances();
+    alert('تم تحويل أرباح الفاصوليا إلى ألماس بنجاح!');
+  }
+
+  function buyItem(cost, name) {
+    if (myDiamonds < cost) return alert('رصيدك غير كافٍ!');
+    myDiamonds -= cost;
+    refreshBalances();
+    alert('مبروك! تم تفعيل ' + name + ' لحسابك 👑');
+  }
+
+  function adminBroadcast() {
+    const m = prompt('اكتب نص الإشعار العام لجميع غرف هيل وليل:');
+    if (m) alert('📢 تم بث الإشعار العام: ' + m);
+  }
+
+  function adminTopup() {
+    const a = prompt('كم ألماسة تريد إضافتها كمدير؟', '10000');
+    if (a) {
+      myDiamonds += parseInt(a);
+      refreshBalances();
+      alert('تمت الإضافة بنجاح 💎');
+    }
+  }
+
+  function toggleChatBox() {
+    chatShown = !chatShown;
+    document.getElementById('txt-chat').innerText = chatShown ? 'منطقة الدردشة (On)' : 'منطقة الدردشة (Off)';
+    document.getElementById('rv-chat').style.opacity = chatShown ? '1' : '0';
+  }
+
+  function toggleZoomMode() {
+    zoomMode = !zoomMode;
+    document.getElementById('txt-zoom').innerText = zoomMode ? 'تأثير التكبير والتصغير(On)' : 'تأثير التكبير والتصغير(Off)';
+  }
+
+  function toggleRoomLockState() {
+    isRoomLocked = !isRoomLocked;
+    document.getElementById('txt-lock').innerText = isRoomLocked ? 'قفل الغرفة' : 'إلغاء القفل';
+    alert(isRoomLocked ? 'تم قفل الغرفة بكلمة مرور 🔒' : 'تم فتح قفل الغرفة 🔓');
+  }
+
+  function wipeCharm() {
+    seats.forEach(s => s.score = 0);
+    buildSeats();
+    alert('تم تصفير عداد الكاريزما للجميع');
+  }
+
+  function renameRoom() {
+    const t = prompt('أدخل اسم الغرفة الجديد:');
+    if (t) document.getElementById('rv-name').innerText = t;
+  }
+
+  function updateMarquee() {
+    const b = prompt('اكتب إعلان الغرفة الجديد:');
+    if (b) document.getElementById('rv-banner').innerText = '📢 ' + b;
+  }
+
+  function copyRoomUrl() {
+    navigator.clipboard.writeText(window.location.href);
+    alert('تم نسخ رابط الغرفة للمشاركة!');
+  }
+
+  function cycleRoomTheme() {
+    const themes = [
+      'radial-gradient(circle at top, #301457 0%, #080410 85%)',
+      'radial-gradient(circle at top, #0F4C5C 0%, #05161A 85%)',
+      'radial-gradient(circle at top, #590D22 0%, #140308 85%)'
+    ];
+    document.getElementById('room-view').style.background = themes[Math.floor(Math.random() * themes.length)];
+  }
+</script>
+</body>
+</html>
+
   let myDiamonds = 5000;
   let myBeans = 1500;
   let roomTarget = 4500;
