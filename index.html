@@ -13,9 +13,7 @@ void main() async {
   runApp(const UpfunLiveApp());
 }
 
-// ==========================================
-// 1. إعدادات السيرفر والصوت المباشر (Agora + Firestore)
-// ==========================================
+/* 1. إعدادات السيرفر والصوت المباشر */
 class LiveServerConfig {
   static const String agoraAppId = "YOUR_AGORA_APP_ID";
 }
@@ -96,9 +94,7 @@ class LiveVoiceEngine {
   }
 }
 
-// ==========================================
-// 2. نماذج البيانات الحية (Models)
-// ==========================================
+/* 2. نماذج البيانات الحية */
 class LiveSeat {
   final int index;
   String? userId;
@@ -137,9 +133,7 @@ class LiveSeat {
       );
 }
 
-// ==========================================
-// 3. التطبيق الرئيسي وبوابة الدخول الحية
-// ==========================================
+/* 3. التطبيق الرئيسي وبوابة الدخول */
 class UpfunLiveApp extends StatelessWidget {
   const UpfunLiveApp({super.key});
 
@@ -173,9 +167,7 @@ class UpfunLiveApp extends StatelessWidget {
   }
 }
 
-// ==========================================
-// 4. شاشة تسجيل الدخول وإنشاء الحساب الحي
-// ==========================================
+/* 4. شاشة تسجيل الدخول */
 class LiveAuthScreen extends StatefulWidget {
   const LiveAuthScreen({super.key});
 
@@ -287,9 +279,7 @@ class _LiveAuthScreenState extends State<LiveAuthScreen> {
   }
 }
 
-// ==========================================
-// 5. الشاشة الرئيسية وشريط التنقل السفلي الحي
-// ==========================================
+/* 5. الشاشة الرئيسية وشريط التنقل السفلي */
 class MainNavigationScreen extends StatefulWidget {
   final String uid;
   const MainNavigationScreen({super.key, required this.uid});
@@ -413,9 +403,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 }
 
-// ==========================================
-// 6. شاشة استكشاف الغرف الحية (HomeFeedScreen)
-// ==========================================
+/* 6. شاشة استكشاف الغرف الحية */
 class HomeFeedScreen extends StatefulWidget {
   final Map<String, dynamic> currentUser;
   const HomeFeedScreen({super.key, required this.currentUser});
@@ -606,9 +594,7 @@ class _HomeFeedScreenState extends State<HomeFeedScreen> {
   }
 }
 
-// ==========================================
-// 7. شاشة الغرفة الصوتية الحية المتزامنة
-// ==========================================
+/* 7. شاشة الغرفة الصوتية الحية المتزامنة */
 class LiveVoiceRoomScreen extends StatefulWidget {
   final String roomDocId;
   final Map<String, dynamic> currentUser;
@@ -772,7 +758,7 @@ class _LiveVoiceRoomScreenState extends State<LiveVoiceRoomScreen> {
             child: SafeArea(
               child: Column(
                 children: [
-                  // رأس الغرفة + زر متابعة المضيف
+                  /* رأس الغرفة */
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     child: Row(
@@ -833,7 +819,7 @@ class _LiveVoiceRoomScreenState extends State<LiveVoiceRoomScreen> {
                     ),
                   ),
 
-                  // مهام الغرفة والكاريزما الحية
+                  /* مهام الغرفة والكاريزما */
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
@@ -851,7 +837,7 @@ class _LiveVoiceRoomScreenState extends State<LiveVoiceRoomScreen> {
 
                   const SizedBox(height: 10),
 
-                  // شبكة المقاعد الـ 10 الحية مع مؤشر التحدث وتأثير التكبير
+                  /* شبكة المقاعد الـ 10 */
                   ValueListenableBuilder<Set<int>>(
                     valueListenable: LiveVoiceEngine.speakingUids,
                     builder: (context, activeSpeakers, _) {
@@ -917,7 +903,7 @@ class _LiveVoiceRoomScreenState extends State<LiveVoiceRoomScreen> {
                     },
                   ),
 
-                  // إعلان الغرفة الحي + زر المشاركة
+                  /* إعلان الغرفة */
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     child: Row(
@@ -950,7 +936,7 @@ class _LiveVoiceRoomScreenState extends State<LiveVoiceRoomScreen> {
                     ),
                   ),
 
-                  // منطقة الدردشة الحية
+                  /* منطقة الدردشة الحية */
                   Expanded(
                     child: chatEnabled
                         ? StreamBuilder<QuerySnapshot>(
@@ -985,7 +971,7 @@ class _LiveVoiceRoomScreenState extends State<LiveVoiceRoomScreen> {
                         : const Center(child: Text("منطقة الدردشة مغلقة", style: TextStyle(color: Colors.grey, fontSize: 12))),
                   ),
 
-                  // شريط التحكم السفلي المتكامل
+                  /* شريط التحكم السفلي */
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     color: Colors.black87,
@@ -1505,9 +1491,7 @@ class _LiveVoiceRoomScreenState extends State<LiveVoiceRoomScreen> {
   }
 }
 
-// ==========================================
-// 8. شاشة البحث الحية (SearchScreen)
-// ==========================================
+/* 8. شاشة البحث الحية */
 class SearchScreen extends StatefulWidget {
   final Map<String, dynamic> currentUser;
   const SearchScreen({super.key, required this.currentUser});
@@ -1547,37 +1531,4 @@ class _SearchScreenState extends State<SearchScreen> {
                 title: Text(data['name'] ?? ''),
                 subtitle: Text("ID: ${data['roomId']}"),
                 onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: LiveVoiceRoomScreen(roomDocId: results[i].id, currentUser: widget.currentUser),
-                    ),
-                  ),
-                ),
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ==========================================
-// 9. شاشة المتصدرين الحية (LeaderboardScreen)
-// ==========================================
-class LeaderboardScreen extends StatefulWidget {
-  final Map<String, dynamic> currentUser;
-  const LeaderboardScreen({super.key, required this.currentUser});
-
-  @override
-  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
-}
-
-class _LeaderboardScreenState extends State<LeaderboardScreen> {
-  int _cat = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final field = _
+                  context
