@@ -397,12 +397,12 @@
 
 </div>
 
-<!-- ربط سيرفر Firebase الحقيقي الخاص بمشروعك -->
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, signInAnonymously, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://gstatic.com";
-  import { getDatabase, ref, set, push, onValue, remove, update } from "https://gstatic.com";
+ <!-- مكتبات Firebase عبر شبكة jsDelivr السريعة لضمان العمل الفوري -->
+<script src="https://jsdelivr.net"></script>
+<script src="https://jsdelivr.net"></script>
+<script src="https://jsdelivr.net"></script>
 
+<script>
   const firebaseConfig = {
     apiKey: "AIzaSyA8ErAixTliv9L3BoRm-AKRycS_z_TwHZM",
     authDomain: "firebaseapp.com",
@@ -413,9 +413,15 @@
     appId: "1:474627822640:web:540aacd09d7a980fec09f5"
   };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
+  let db = null;
+  let auth = null;
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    auth = firebase.auth();
+  } catch (e) {
+    console.log("Local mode active");
+  }
 
   let currentUser = null;
   let userProfile = { name: 'زائر ملكي', id: '10001', coins: 227 };
@@ -423,51 +429,56 @@
   let selectedGift = { emoji: '👑', name: 'تاج الملك', price: 100 };
 
   function enterDashboard(uid, displayName) {
-    const shortId = uid.substring(0, 6).toUpperCase();
+    const shortId = String(uid).substring(0, 6).toUpperCase();
     userProfile.name = displayName || ('عضو_' + shortId);
     userProfile.id = shortId;
 
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('me-name').innerText = userProfile.name;
     document.getElementById('me-id').innerText = userProfile.id;
+    document.getElementById('me-coins').innerText = userProfile.coins;
+    document.getElementById('drawer-coins').innerText = userProfile.coins;
 
-    const userRef = ref(db, 'users/' + uid);
-    onValue(userRef, (snap) => {
-      if (snap.exists()) {
-        userProfile.coins = snap.val().coins ?? 227;
-      } else {
-        set(userRef, { name: userProfile.name, id: userProfile.id, coins: 227 });
-      }
-      document.getElementById('me-coins').innerText = userProfile.coins;
-      document.getElementById('drawer-coins').innerText = userProfile.coins;
-    });
+    if (db) {
+      const userRef = db.ref('users/' + uid);
+      userRef.on('value', (snap) => {
+        if (snap.exists()) {
+          userProfile.coins = snap.val().coins ?? 227;
+        } else {
+          userRef.set({ name: userProfile.name, id: userProfile.id, coins: 227 });
+        }
+        document.getElementById('me-coins').innerText = userProfile.coins;
+        document.getElementById('drawer-coins').innerText = userProfile.coins;
+      });
+    }
   }
 
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      currentUser = user;
-      enterDashboard(user.uid, user.displayName);
+  // زر الدخول السريع كزائر (يفتح الشاشة فوراً دون أي انتظار)
+  function loginAsGuest() {
+    const guestId = 'G' + Math.floor(10000 + Math.random() * 89999);
+    currentUser = { uid: guestId };
+    enterDashboard(guestId, 'زائر ملكي');
+    if (auth) {
+      auth.signInAnonymously().catch(() => {});
     }
-  });
+  }
 
-  window.loginWithGoogle = () => {
-    const provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider).catch(() => {
-      const fallbackId = 'G_' + Math.floor(1000 + Math.random() * 9000);
-      currentUser = { uid: fallbackId };
-      enterDashboard(fallbackId, 'عضو جوجل');
-    });
-  };
+  // زر الدخول بجوجل
+  function loginWithGoogle() {
+    if (auth) {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider)
+        .then((res) => {
+          currentUser = res.user;
+          enterDashboard(res.user.uid, res.user.displayName);
+        })
+        .catch(() => loginAsGuest());
+    } else {
+      loginAsGuest();
+    }
+  }
 
-  window.loginAsGuest = () => {
-    signInAnonymously(auth).catch(() => {
-      const guestId = 'GUEST_' + Math.floor(1000 + Math.random() * 9000);
-      currentUser = { uid: guestId };
-      enterDashboard(guestId, 'زائر ملكي');
-    });
-  };
-
-  window.switchMainTab = (tab) => {
+  function switchMainTab(tab) {
     ['party', 'circle', 'history', 'me'].forEach(t => {
       document.getElementById('tab-' + t).classList.add('hidden');
       const nav = document.getElementById('nav-' + t);
@@ -476,111 +487,150 @@
     document.getElementById('tab-' + tab).classList.remove('hidden');
     const activeNav = document.getElementById('nav-' + tab);
     if (activeNav) activeNav.classList.add('active');
-  };
+  }
 
-  window.openMyPersonalRoom = () => {
+  function openMyPersonalRoom() {
     joinLiveRoom(userProfile.id, 'غرفة ' + userProfile.name);
-  };
+  }
 
-  window.joinLiveRoom = (roomId, roomTitle) => {
+  function renderLocalSeats(seatsData) {
+    const grid = document.getElementById('live-seats-grid');
+    grid.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const seatUser = seatsData['seat_' + i];
+      const div = document.createElement('div');
+      div.className = 'seat-box';
+      div.onclick = () => toggleSeat(i, seatUser);
+      const defaultIcon = i <= 5 ? '🔒' : '🪑';
+      div.innerHTML =
+        '<div class="seat-avatar-ring ' + (seatUser ? 'taken' : '') + '">' + (seatUser ? '😎' : defaultIcon) + '</div>' +
+        '<div class="seat-num">' + (seatUser ? seatUser.name : i) + '</div>';
+      grid.appendChild(div);
+    }
+  }
+
+  let localSeatsCache = {};
+
+  function joinLiveRoom(roomId, roomTitle) {
     activeRoomId = roomId;
     document.getElementById('rm-title').innerText = roomTitle;
     document.getElementById('rm-id').innerText = roomId;
     document.getElementById('rm-ping-id').innerText = roomId;
     document.getElementById('room-screen').classList.remove('hidden');
 
-    const seatsRef = ref(db, 'rooms/' + roomId + '/seats');
-    onValue(seatsRef, (snap) => {
-      const data = snap.val() || {};
-      const grid = document.getElementById('live-seats-grid');
-      grid.innerHTML = '';
-      for (let i = 1; i <= 10; i++) {
-        const seatUser = data['seat_' + i];
-        const div = document.createElement('div');
-        div.className = 'seat-box';
-        div.onclick = () => toggleSeat(i, seatUser);
-        const defaultIcon = i <= 5 ? '🔒' : '🪑';
-        div.innerHTML = `
-          <div class="seat-avatar-ring ${seatUser ? 'taken' : ''}">${seatUser ? '😎' : defaultIcon}</div>
-          <div class="seat-num">${seatUser ? seatUser.name : i}</div>
-        `;
-        grid.appendChild(div);
-      }
-    });
+    renderLocalSeats({});
+    const box = document.getElementById('live-chat-stream');
+    box.innerHTML = '<div class="rm-msg"><b style="color:var(--yellow-main);">النظام:</b> ✨ أهلاً بك يا ' + userProfile.name + ' في الغرفة!</div>';
 
-    const chatRef = ref(db, 'rooms/' + roomId + '/messages');
-    onValue(chatRef, (snap) => {
-      const box = document.getElementById('live-chat-stream');
-      box.innerHTML = '';
-      snap.forEach((child) => {
-        const m = child.val();
-        const msgDiv = document.createElement('div');
-        msgDiv.className = 'rm-msg';
-        msgDiv.innerHTML = `<b style="color:var(--yellow-main);">${m.sender}:</b> ${m.text}`;
-        box.appendChild(msgDiv);
+    if (db) {
+      db.ref('rooms/' + roomId + '/seats').on('value', (snap) => {
+        localSeatsCache = snap.val() || {};
+        renderLocalSeats(localSeatsCache);
       });
-      box.scrollTop = box.scrollHeight;
-    });
 
-    push(chatRef, { sender: 'النظام', text: '✨ دخل ' + userProfile.name + ' إلى الغرفة!' });
-  };
+      const chatRef = db.ref('rooms/' + roomId + '/messages');
+      chatRef.on('value', (snap) => {
+        box.innerHTML = '';
+        snap.forEach((child) => {
+          const m = child.val();
+          const msgDiv = document.createElement('div');
+          msgDiv.className = 'rm-msg';
+          msgDiv.innerHTML = '<b style="color:var(--yellow-main);">' + m.sender + ':</b> ' + m.text;
+          box.appendChild(msgDiv);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
 
-  window.leaveLiveRoom = () => {
-    document.getElementById('room-screen').classList.add('hidden');
-    activeRoomId = null;
-  };
-
-  function toggleSeat(seatNum, currentOccupant) {
-    if (!activeRoomId || !currentUser) return;
-    const seatPath = ref(db, 'rooms/' + activeRoomId + '/seats/seat_' + seatNum);
-    if (currentOccupant && currentOccupant.uid === currentUser.uid) {
-      remove(seatPath);
-    } else if (!currentOccupant) {
-      set(seatPath, { uid: currentUser.uid, name: userProfile.name });
-    } else {
-      alert('هذا المقعد مشغول بـ ' + currentOccupant.name);
+      chatRef.push({ sender: 'النظام', text: '✨ دخل ' + userProfile.name + ' إلى الغرفة!' });
     }
   }
 
-  window.sendLiveMessage = () => {
+  function leaveLiveRoom() {
+    document.getElementById('room-screen').classList.add('hidden');
+    activeRoomId = null;
+  }
+
+  function toggleSeat(seatNum, currentOccupant) {
+    if (!activeRoomId || !currentUser) return;
+    if (db) {
+      const seatPath = db.ref('rooms/' + activeRoomId + '/seats/seat_' + seatNum);
+      if (currentOccupant && currentOccupant.uid === currentUser.uid) {
+        seatPath.remove();
+      } else if (!currentOccupant) {
+        seatPath.set({ uid: currentUser.uid, name: userProfile.name });
+      } else {
+        alert('هذا المقعد مشغول بـ ' + currentOccupant.name);
+      }
+    } else {
+      if (localSeatsCache['seat_' + seatNum]) {
+        delete localSeatsCache['seat_' + seatNum];
+      } else {
+        localSeatsCache['seat_' + seatNum] = { uid: currentUser.uid, name: userProfile.name };
+      }
+      renderLocalSeats(localSeatsCache);
+    }
+  }
+
+  function sendLiveMessage() {
     const inp = document.getElementById('live-msg-input');
     const txt = inp.value.trim();
     if (!txt || !activeRoomId) return;
-    push(ref(db, 'rooms/' + activeRoomId + '/messages'), {
-      sender: userProfile.name,
-      text: txt
-    });
+    if (db) {
+      db.ref('rooms/' + activeRoomId + '/messages').push({
+        sender: userProfile.name,
+        text: txt
+      });
+    } else {
+      const box = document.getElementById('live-chat-stream');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'rm-msg';
+      msgDiv.innerHTML = '<b style="color:var(--yellow-main);">' + userProfile.name + ':</b> ' + txt;
+      box.appendChild(msgDiv);
+      box.scrollTop = box.scrollHeight;
+    }
     inp.value = '';
-  };
+  }
 
-  window.openGiftDrawer = () => document.getElementById('gift-drawer').classList.remove('hidden');
-  window.chooseGift = (el, emoji, name, price) => {
+  function openGiftDrawer() {
+    document.getElementById('gift-drawer').classList.remove('hidden');
+  }
+
+  function chooseGift(el, emoji, name, price) {
     document.querySelectorAll('.g-cell').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
     selectedGift = { emoji, name, price };
-  };
+  }
 
-  window.sendLiveGift = () => {
+  function sendLiveGift() {
     if (userProfile.coins < selectedGift.price) return alert('رصيدك غير كافٍ! اشحن من صفحة عندي.');
-    const newCoins = userProfile.coins - selectedGift.price;
-    update(ref(db, 'users/' + currentUser.uid), { coins: newCoins });
+    userProfile.coins -= selectedGift.price;
+    document.getElementById('me-coins').innerText = userProfile.coins;
+    document.getElementById('drawer-coins').innerText = userProfile.coins;
     document.getElementById('gift-drawer').classList.add('hidden');
-    push(ref(db, 'rooms/' + activeRoomId + '/messages'), {
-      sender: '🎁 هدية',
-      text: `أرسل ${userProfile.name} ${selectedGift.name} ${selectedGift.emoji} (${selectedGift.price} 🪙)`
-    });
-  };
 
-  window.addFreeCoins = (amount) => {
-    if (!currentUser) return;
-    update(ref(db, 'users/' + currentUser.uid), { coins: userProfile.coins + amount });
-    alert('تم شحن ' + amount + ' عملة ذهبية في حسابك السحابي 🪙');
-  };
+    if (db && currentUser) {
+      db.ref('users/' + currentUser.uid).update({ coins: userProfile.coins });
+      db.ref('rooms/' + activeRoomId + '/messages').push({
+        sender: '🎁 هدية',
+        text: 'أرسل ' + userProfile.name + ' ' + selectedGift.name + ' ' + selectedGift.emoji + ' (' + selectedGift.price + ' 🪙)'
+      });
+    }
+  }
 
-  window.toggleMicStatus = () => {
+  function addFreeCoins(amount) {
+    userProfile.coins += amount;
+    document.getElementById('me-coins').innerText = userProfile.coins;
+    document.getElementById('drawer-coins').innerText = userProfile.coins;
+    if (db && currentUser) {
+      db.ref('users/' + currentUser.uid).update({ coins: userProfile.coins });
+    }
+    alert('تم شحن ' + amount + ' عملة ذهبية في حسابك 🪙');
+  }
+
+  function toggleMicStatus() {
     const btn = document.getElementById('mic-btn');
     btn.innerText = btn.innerText === '🎙️' ? '🔇' : '🎙️';
-  };
+  }
 </script>
 </body>
 </html>
