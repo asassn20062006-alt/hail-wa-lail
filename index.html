@@ -1,911 +1,546 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
-  <script>
-    ["firebase-app-compat.js", "firebase-database-compat.js"].forEach(f => {
-      const s = document.createElement("script");
-      s.src = "https://www." + "gstatic.com" + "/firebasejs/10.8.0/" + f;
-      document.head.appendChild(s);
-    });
-  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>هيل وليل | دردشة صوتية ملكية</title>
+  <title>هيل وليل | دردشة صوتية ووكالات</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg-dark: #0D061A; --bg-card: #1A0F2E; --gold: #FFD700; --text-main: #FFFFFF; --text-muted: #B8A9C9; }
+    :root {
+      --bg-dark: #0A0612;
+      --bg-card: #161024;
+      --bg-panel: #1F1833;
+      --gold: #FFD700;
+      --gold-grad: linear-gradient(135deg, #FFD700, #FF9900);
+      --purple-grad: linear-gradient(135deg, #7B2CBF, #3A0CA3);
+      --pink-grad: linear-gradient(135deg, #F72585, #7209B7);
+      --text-main: #FFFFFF;
+      --text-muted: #A499BE;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #05020A; color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
-    .app-container { width: 100%; max-width: 480px; background: var(--bg-dark); min-height: 100vh; position: relative; padding-bottom: 70px; overflow-x: hidden; }
+    body { background: #040208; color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
+    .app-shell { width: 100%; max-width: 480px; background: var(--bg-dark); min-height: 100vh; position: relative; overflow-x: hidden; padding-bottom: 72px; box-shadow: 0 0 35px rgba(0,0,0,0.9); }
     .hidden { display: none !important; }
 
-    /* Home & Auto Slider */
-    #tab-rooms { background: #F8F8FA; color: #1A1A1A; min-height: calc(100vh - 65px); padding-bottom: 24px; }
-    .home-top-nav { background: #FDFBF2; padding: 14px 16px 10px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 40; }
-    .home-main-tabs { display: flex; gap: 18px; font-size: 16px; font-weight: 700; color: #8E8E93; }
-    .hm-tab { cursor: pointer; position: relative; padding-bottom: 5px; }
-    .hm-tab.active { color: #111; font-size: 18px; font-weight: 900; }
-    .hm-tab.active::after { content: ''; position: absolute; bottom: 0; left: 25%; right: 25%; height: 3.5px; background: #111; border-radius: 4px; }
-    .home-sub-filters { display: flex; gap: 10px; padding: 8px 16px 12px; background: #FDFBF2; }
-    .hf-pill { padding: 5px 16px; border-radius: 18px; font-size: 13px; font-weight: 700; background: #EFEFF2; color: #6B7280; cursor: pointer; }
-    .hf-pill.active { background: #FFD700; color: #111; font-weight: 900; }
-    .promo-slider-wrap { margin: 4px 16px 14px; position: relative; border-radius: 16px; overflow: hidden; height: 112px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
-    .promo-slides { display: flex; width: 100%; height: 100%; transition: transform 0.45s ease; }
-    .promo-slide { min-width: 100%; height: 100%; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .promo-more-btn { position: absolute; bottom: 10px; left: 12px; background: rgba(0,0,0,0.45); color: #FDE68A; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 12px; border: 1px solid rgba(253,230,138,0.4); cursor: pointer; }
-    .promo-dots { position: absolute; bottom: 8px; right: 16px; display: flex; gap: 5px; }
-    .promo-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.45); }
-    .promo-dot.active { width: 14px; border-radius: 4px; background: #FFD700; }
-    .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px; }
-    .room-card { background: #1A1A22; border-radius: 16px; overflow: hidden; border: 2px solid #FBBF24; position: relative; cursor: pointer; }
-    .room-cover { height: 165px; width: 100%; background-size: cover; background-position: center; position: relative; }
-    .room-party-badge { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
-    .room-lvl-badge { position: absolute; top: 8px; left: 8px; background: linear-gradient(135deg, #38BDF8, #6366F1); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 10px; border: 1px solid #fff; }
-    .room-rank-crown { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #FDE68A, #D97706); color: #000; font-size: 11px; font-weight: 900; padding: 1px 10px; border-radius: 0 0 10px 10px; }
-    .room-bottom-bar { position: absolute; bottom: 0; inset-x: 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,0.9)); padding: 18px 8px 8px; color: #fff; }
+    /* 1. شاشة تسجيل الدخول */
+    #login-screen { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: radial-gradient(circle at top, #3C1361, #0A0612 75%); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
+    .app-logo { width: 92px; height: 92px; border-radius: 26px; background: var(--gold-grad); display: flex; align-items: center; justify-content: center; font-size: 46px; box-shadow: 0 10px 30px rgba(255, 215, 0, 0.35); margin-bottom: 18px; }
+    .btn { width: 100%; padding: 13px; border-radius: 28px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: var(--gold-grad); color: #1A0E00; }
+    .btn-pink { background: var(--pink-grad); color: #FFF; }
+    .btn-glass { background: rgba(255,255,255,0.09); color: #FFF; border: 1px solid rgba(255,255,255,0.15); }
 
-    /* Voice Room & 15 Mics */
-    .voice-room { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: radial-gradient(circle at top, #3B126B, #120624 65%, #080212); z-index: 100; display: flex; flex-direction: column; justify-content: space-between; }
-    .vr-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(255,215,0,0.15); }
-    .vr-info { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .vr-avatar { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; }
-    .mics-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 4px; padding: 10px; }
-    .mic-seat { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; position: relative; }
-    .mic-circle { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,215,0,0.35); display: flex; align-items: center; justify-content: center; font-size: 16px; position: relative; }
-    .mic-circle.occupied { border: 2px solid var(--gold); box-shadow: 0 0 15px rgba(255,215,0,0.5); }
-    .mic-circle.speaking { animation: pulseGold 1.5s infinite; }
-    @keyframes pulseGold { 0% { box-shadow: 0 0 0 0 rgba(255,215,0,0.7); } 70% { box-shadow: 0 0 0 10px rgba(255,215,0,0); } 100% { box-shadow: 0 0 0 0 rgba(255,215,0,0); } }
-    .mic-circle img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-    .mic-emoji-pop { position: absolute; inset: -6px; display: flex; align-items: center; justify-content: center; font-size: 32px; z-index: 10; animation: bounceEmoji 0.5s infinite alternate; pointer-events: none; }
-    @keyframes bounceEmoji { from { transform: scale(0.9) rotate(-8deg); } to { transform: scale(1.2) rotate(8deg); } }
-    .mic-name { font-size: 10px; color: #E0AAFF; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .mic-charm { font-size: 9px; color: var(--gold); background: rgba(0,0,0,0.5); padding: 0 5px; border-radius: 8px; }
-    .entrance-banner { margin: 0 16px 4px; padding: 5px 14px; border-radius: 25px; background: linear-gradient(90deg, #B8860B, #FFD700, #B8860B); color: #0D061A; font-size: 11px; font-weight: 900; text-align: center; }
-    .combo-banner { margin: 4px 16px; padding: 6px 12px; border-radius: 30px; background: linear-gradient(90deg, #5A189A, #9D4EDD, #FF8C00); border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: space-between; }
-    .chat-box { flex: 1; overflow-y: auto; padding: 8px 16px; display: flex; flex-direction: column; gap: 6px; max-height: 170px; }
-    .chat-msg { background: rgba(0,0,0,0.45); padding: 6px 12px; border-radius: 14px; font-size: 12px; width: fit-content; max-width: 88%; }
-    .vip-tag { background: linear-gradient(45deg, var(--gold), #FF8C00); color: #000; font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
-    .vr-toolbar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: rgba(13,6,26,0.95); border-top: 1px solid rgba(255,215,0,0.2); }
-    .vr-input { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 8px 12px; color: #fff; font-size: 12px; outline: none; min-width: 0; }
-    .vr-btn { width: 38px; height: 38px; border-radius: 50%; border: none; display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer; background: rgba(255,255,255,0.1); color: #fff; flex-shrink: 0; }
-    .vr-gift-btn { background: linear-gradient(135deg, #FFD700, #FF8C00); color: #000; }
+    /* الهيدر العلوي */
+    .top-bar { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: rgba(10, 6, 18, 0.92); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .balance-badge { background: rgba(255, 215, 0, 0.14); border: 1px solid rgba(255, 215, 0, 0.35); padding: 4px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; color: var(--gold); cursor: pointer; }
 
-    /* Modals & Sheets */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 140; display: flex; flex-direction: column; justify-content: flex-end; max-width: 480px; margin: 0 auto; }
-    .bottom-sheet-dark { background: #1B1829; border-top: 1.5px solid var(--gold); border-radius: 22px 22px 0 0; padding: 16px; color: #fff; animation: slideUp 0.25s ease; }
-    .bottom-sheet-light { background: #FFFFFF; border-radius: 22px 22px 0 0; padding: 16px; color: #1A1A1A; animation: slideUp 0.25s ease; }
+    /* البنرات والغرف */
+    .banner-card { margin: 12px 16px; padding: 18px; border-radius: 18px; background: var(--purple-grad); border: 1px solid rgba(255,215,0,0.25); position: relative; overflow: hidden; }
+    .cat-pills { display: flex; gap: 8px; padding: 0 16px 10px; overflow-x: auto; }
+    .cat-pill { background: var(--bg-card); padding: 5px 14px; border-radius: 20px; font-size: 12px; color: var(--text-muted); white-space: nowrap; cursor: pointer; }
+    .cat-pill.active { background: var(--gold-grad); color: #000; font-weight: 700; }
+
+    .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 6px 16px; }
+    .room-card { background: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.07); cursor: pointer; }
+    .room-cover { height: 120px; background: linear-gradient(135deg, #2D154E, #140924); display: flex; flex-direction: column; justify-content: space-between; padding: 10px; }
+    .room-badge { background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 10px; font-size: 10.5px; color: var(--gold); width: fit-content; }
+
+    /* البطاقات والقوائم العامة */
+    .section-box { margin: 12px 16px; background: var(--bg-card); border-radius: 16px; padding: 14px; border: 1px solid rgba(255,255,255,0.06); }
+    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .list-row:last-child { border-bottom: none; }
+    .vip-tag { background: var(--gold-grad); color: #000; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #130C21; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; padding: 9px 0; z-index: 80; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: var(--text-muted); cursor: pointer; }
+    .nav-item.active { color: var(--gold); font-weight: 700; }
+
+    /* الغرفة الصوتية الحية */
+    #voice-room { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: radial-gradient(circle at top, #2E1352 0%, #0B0614 85%); z-index: 200; display: flex; flex-direction: column; }
+    .vr-header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .vr-info-pill { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,0.08); padding: 4px 12px; border-radius: 24px; }
+    .mics-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px 4px; padding: 6px 10px; }
+    .mic-slot { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .mic-circle { width: 45px; height: 45px; border-radius: 50%; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,215,0,0.28); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .mic-circle.occupied { border: 2px solid var(--gold); box-shadow: 0 0 12px rgba(255,215,0,0.4); background: #291647; }
+    .mic-name { font-size: 10px; margin-top: 3px; color: #E2D9F3; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mic-charm { font-size: 9px; color: var(--gold); }
+
+    .royal-banner { margin: 5px 12px; padding: 5px 12px; border-radius: 18px; background: var(--gold-grad); color: #1A0E00; font-size: 11.5px; font-weight: 800; text-align: center; }
+    .chat-area { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .chat-bubble { background: rgba(0,0,0,0.45); padding: 6px 11px; border-radius: 13px; font-size: 12px; width: fit-content; max-width: 88%; border: 1px solid rgba(255,255,255,0.05); }
+    .vr-footer { padding: 9px 10px; background: rgba(13, 8, 22, 0.96); border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 7px; }
+    .vr-input { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 7px 13px; color: #FFF; font-size: 12.5px; outline: none; }
+    .vr-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,0.1); color: #FFF; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .vr-gift { background: var(--gold-grad); color: #000; font-size: 18px; }
+
+    /* النوافذ المنبثقة */
+    .modal-overlay { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: rgba(0,0,0,0.68); z-index: 300; display: flex; align-items: flex-end; }
+    .bottom-sheet { width: 100%; background: #1C1C24; border-top: 1px solid rgba(255,215,0,0.3); border-radius: 22px 22px 0 0; padding: 18px 15px 26px; animation: slideUp 0.22s ease; }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .tools-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-top: 12px; text-align: center; }
-    .tool-item { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; color: #E0AAFF; cursor: pointer; }
-    .tool-icon { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .action-list-btn { width: 100%; padding: 14px; background: none; border: none; border-bottom: 1px solid #EEE; font-size: 15px; font-weight: 700; color: #222; cursor: pointer; }
-    .full-screen-modal { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; z-index: 170; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
-    .emoji-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-height: 200px; overflow-y: auto; margin-top: 10px; text-align: center; }
-    .emoji-cell { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 8px 4px; cursor: pointer; }
-    .gift-drawer { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: rgba(16, 8, 32, 0.98); border-top: 2px solid var(--gold); border-radius: 24px 24px 0 0; padding: 14px 16px; z-index: 150; }
-    .recipient-bar { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.06); padding: 6px 10px; border-radius: 16px; margin-bottom: 10px; overflow-x: auto; }
-    .rec-chip { padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.4); color: var(--text-muted); white-space: nowrap; cursor: pointer; }
-    .rec-chip.active { background: var(--gold); color: #000; }
-    .gift-tabs { display: flex; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
-    .g-tab { font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 4px 12px; border-radius: 12px; cursor: pointer; }
-    .g-tab.active { background: rgba(255,215,0,0.2); color: var(--gold); border: 1px solid var(--gold); }
-    .gifts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; max-height: 185px; overflow-y: auto; }
-    .gift-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,215,0,0.15); border-radius: 14px; padding: 8px 4px; text-align: center; cursor: pointer; }
-    .gift-item.selected { border: 2px solid var(--gold); background: rgba(255,215,0,0.18); }
-    .gift-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 6px; }
-    .qty-group { display: flex; background: rgba(255,255,255,0.1); border-radius: 20px; overflow: hidden; }
-    .qty-btn { padding: 6px 10px; font-size: 11px; font-weight: 900; color: #fff; background: none; border: none; cursor: pointer; }
-    .qty-btn.active { background: var(--gold); color: #000; }
-    .send-pill-btn { flex: 1; padding: 8px 16px; border-radius: 20px; border: none; background: linear-gradient(45deg, var(--gold), #FF8C00); color: #000; font-weight: 900; font-size: 13px; cursor: pointer; }
-    .combo-tap-btn { position: fixed; bottom: 75px; left: 20px; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, #FFF3B0, #FFD700, #FF6D00); border: 3px solid #FFF; color: #0D061A; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 180; cursor: pointer; }
-    .gift-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 200; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(255,215,0,0.28), transparent 70%); }
 
-    /* Profile, Store, Aristocracy, Levels, Badges, Wallet, Rank & Settings */
-    .tab-content { padding: 16px; }
-    .menu-row { background: var(--bg-card); padding: 14px 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
-    #tab-profile { background: #F7F7F9; color: #1A1A1A; min-height: calc(100vh - 65px); padding: 0 0 24px 0; }
-    .my-top-area { background: linear-gradient(180deg, #FDF8E8 0%, #F7F7F9 100%); padding: 18px 16px 6px; }
-    .my-header-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .my-avatar { width: 72px; height: 72px; border-radius: 50%; border: 2.5px solid #FFD700; object-fit: cover; }
-    .my-id-pill { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(90deg, #991B1B, #DC2626); color: #fff; font-size: 11px; font-weight: 900; padding: 2px 10px; border-radius: 12px; margin: 4px 0; }
-    .my-medal { font-size: 10px; font-weight: 900; color: #fff; padding: 1px 8px; border-radius: 10px; }
-    .my-stats-bar { display: flex; justify-content: space-around; text-align: center; padding: 16px 0 10px; }
-    .my-vip-card { background: linear-gradient(90deg, #27272A, #18181B); color: #FDE68A; border-radius: 16px; padding: 12px 16px; margin: 0 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .my-quick-box { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #FFF; margin: 12px 16px; padding: 14px 8px; border-radius: 16px; text-align: center; font-size: 12px; font-weight: 700; }
-    .my-q-circle { width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .my-wallet-box { background: #FFF; margin: 0 16px 12px; padding: 14px; border-radius: 16px; }
-    .my-wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .my-w-item { padding: 12px; border-radius: 14px; display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 13px; cursor: pointer; }
-    .my-list-card { background: #FFF; margin: 0 16px; border-radius: 16px; overflow: hidden; }
-    .my-list-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 16px; border-bottom: 1px solid #F3F4F6; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .full-profile-view, .pc-modal, .store-modal, .aristo-modal, .level-modal, .badges-modal, .wallet-modal, .rank-modal { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; overflow-y: auto; animation: slideUp 0.25s ease; }
-    .full-profile-view { background: #F5F6F8; color: #1A1A1A; z-index: 160; padding-bottom: 30px; }
-    .dp-cover { height: 220px; background: #0A0A0C; position: relative; overflow: hidden; }
-    .dp-cover-slider { display: flex; width: 100%; height: 100%; overflow-x: auto; }
-    .dp-cover-slider img { width: 100%; height: 100%; object-fit: cover; flex-shrink: 0; opacity: 0.85; }
-    .dp-top-actions { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; z-index: 10; }
-    .dp-cover-btn { background: rgba(0,0,0,0.45); color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .dp-card { background: #fff; border-radius: 24px 24px 0 0; margin-top: -22px; padding: 16px; position: relative; }
-    .dp-avatar { width: 78px; height: 78px; border-radius: 50%; border: 3px solid #fff; object-fit: cover; margin-top: -42px; background: #fff; }
-    .dp-guild-box { background: #FAF6EE; border: 1px solid #F3E5AB; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 10px 0 16px; }
-    .dp-cp-banner { height: 84px; border-radius: 16px; background: linear-gradient(90deg, #F472B6, #FB7185, #F472B6); border: 2px solid #FBBF24; display: flex; align-items: center; justify-content: space-around; padding: 0 16px; margin-bottom: 18px; }
-    .dp-cp-slot { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #FDE68A; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 20px; color: #fff; }
-    .dp-podium { height: 115px; border-radius: 16px; background: linear-gradient(180deg, #991B1B, #450A0A); border: 1.5px solid #F59E0B; display: flex; align-items: center; justify-content: space-around; padding: 10px; color: #FDE68A; text-align: center; }
-    .dp-rank-ring { width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid #FBBF24; position: relative; margin: 0 auto 4px; overflow: hidden; }
-    .dp-rank-num { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); background: #F59E0B; color: #000; font-size: 10px; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-    .dp-inv-tabs { display: flex; gap: 18px; margin: 18px 0 12px; border-bottom: 1px solid #ECEEF2; padding-bottom: 8px; }
-    .dp-inv-tab { font-size: 14px; font-weight: 700; color: #9CA3AF; cursor: pointer; }
-    .dp-inv-tab.active { color: #111; font-weight: 900; border-bottom: 3px solid #F59E0B; padding-bottom: 5px; }
-    .dp-inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .dp-inv-card { background: linear-gradient(180deg, #2A2118, #14100C); border: 1px solid #5C4326; border-radius: 10px; padding: 10px 4px 8px; text-align: center; color: #fff; }
-    .pc-modal { background: #FFF; color: #1A1A1A; z-index: 185; padding-bottom: 30px; }
-    .pc-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #F3F4F6; position: sticky; top: 0; background: #fff; z-index: 10; }
-    .pc-row { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid #F3F4F6; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .pc-val { display: flex; align-items: center; gap: 8px; color: #9CA3AF; font-size: 13px; }
-    .pc-album-img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; }
-    .pc-add-photo { width: 76px; height: 76px; border-radius: 12px; background: #F3F4F6; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #9CA3AF; cursor: pointer; }
-    .store-modal { background: #141418; color: #FFF; z-index: 190; display: flex; flex-direction: column; justify-content: space-between; }
-    .st-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; }
-    .st-main-tabs { display: flex; gap: 24px; padding: 0 20px 10px; font-size: 16px; font-weight: 700; color: #8E8E93; }
-    .st-m-tab { cursor: pointer; padding-bottom: 6px; }
-    .st-m-tab.active { color: #FFF; font-weight: 900; border-bottom: 3px solid #FFD700; }
-    .st-preview-stage { height: 150px; display: flex; align-items: center; justify-content: center; }
-    .st-avatar-wrap { position: relative; width: 88px; height: 88px; display: flex; align-items: center; justify-content: center; }
-    .st-avatar-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
-    .st-frame-overlay { position: absolute; inset: -14px; border-radius: 50%; border: 5px solid #FFD700; pointer-events: none; display: flex; align-items: flex-start; justify-content: center; font-size: 22px; }
-    .st-grid { flex: 1; background: #1C1C22; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px; overflow-y: auto; align-content: start; border-radius: 20px 20px 0 0; }
-    .st-item { background: #26262E; border: 1.5px solid transparent; border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer; }
-    .st-item.selected { border-color: #FFD700; background: #2E2B22; }
-    .st-footer { background: #141418; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
-    .st-buy-btn { background: #FFD700; color: #000; border: none; padding: 10px 28px; border-radius: 22px; font-size: 14px; font-weight: 900; cursor: pointer; }
-    .aristo-modal { background: #0E0E11; color: #FFF; z-index: 192; display: flex; flex-direction: column; justify-content: space-between; }
-    .ar-vip-tabs { display: flex; justify-content: space-around; padding: 12px 10px; background: #141418; font-size: 13px; font-weight: 700; color: #8E8E93; }
-    .ar-v-tab { cursor: pointer; padding: 4px 8px; }
-    .ar-v-tab.active { color: #FDE68A; font-weight: 900; border-bottom: 2px solid #FDE68A; }
-    .ar-crest { width: 110px; height: 110px; margin: 14px auto 10px; border-radius: 50%; border: 3px solid #D4AF37; background: #18181B; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .ar-perks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px; }
-    .ar-perk-card { background: #1A1A1F; border-radius: 12px; padding: 12px 6px; text-align: center; }
-    .level-modal { background: #121316; color: #FFF; z-index: 193; padding-bottom: 24px; }
-    .lv-tabs { display: flex; justify-content: space-around; align-items: center; padding: 14px 16px; background: #18191D; font-size: 15px; font-weight: 700; color: #8E8E93; position: sticky; top: 0; }
-    .lv-tab { cursor: pointer; padding-bottom: 6px; }
-    .lv-tab.active { color: #FBBF24; font-weight: 900; border-bottom: 3px solid #FBBF24; }
-    .lv-shield-box { width: 92px; height: 105px; border-radius: 20px; background: linear-gradient(180deg, #38BDF8, #0284C7); border: 2.5px solid #BAE6FD; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
-    .lv-card-box { background: rgba(255,255,255,0.05); margin: 0 14px 14px; border-radius: 18px; padding: 16px; }
-    .lv-tier-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 12px; font-weight: 700; }
-    .lv-badge-pill { width: 46px; text-align: center; padding: 2px 0; border-radius: 10px; font-size: 10px; font-weight: 900; color: #fff; }
-    .badges-modal { background: #0D101B; color: #FFF; z-index: 194; padding-bottom: 24px; }
-    .bd-slot { width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; background: rgba(255,215,0,0.12); border: 1.5px solid #F59E0B; }
-    .bd-slot.empty { background: rgba(255,255,255,0.04); border: 1.5px dashed #6B7280; color: #9CA3AF; }
-    .bd-tab { cursor: pointer; padding-bottom: 6px; }
-    .bd-tab.active { color: #FFF; font-weight: 900; border-bottom: 3px solid #F59E0B; }
-    .bd-card { background: #161A29; border-radius: 16px; padding: 18px 10px; text-align: center; }
-    .bd-card.locked { opacity: 0.45; }
-    .wallet-modal { background: #FFF; color: #1A1A1A; z-index: 196; padding-bottom: 30px; }
-    .wl-gold-card { background: linear-gradient(135deg, #F6D365, #E5B24C); border-radius: 18px; padding: 18px 16px; color: #4A3208; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-    .wl-pack-card { background: #FFFDF7; border: 1.5px solid #FDE68A; border-radius: 14px; overflow: hidden; text-align: center; cursor: pointer; }
-    .wl-pack-price { background: #FEF3C7; color: #92400E; font-size: 13px; font-weight: 900; padding: 6px 0; }
-    .rank-modal { background: #0A0A0D; color: #FFF; z-index: 197; padding-bottom: 24px; }
-    .rk-m-tab { cursor: pointer; padding-bottom: 5px; }
-    .rk-m-tab.active { color: #FDE68A; font-weight: 900; border-bottom: 3px solid #FDE68A; }
-    .rk-t-btn { flex: 1; text-align: center; padding: 6px 0; border-radius: 20px; font-size: 13px; font-weight: 700; color: #A1A1AA; cursor: pointer; }
-    .rk-t-btn.active { background: linear-gradient(90deg, #FDE68A, #EAB308); color: #111; font-weight: 900; }
-    .rk-pod-card { flex: 1; border-radius: 16px; padding: 34px 6px 12px; text-align: center; position: relative; border: 1.5px solid #FFD700; background: #1C1308; }
-    .rk-pod-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; position: absolute; top: -28px; left: 50%; transform: translateX(-50%); border: 2.5px solid #FFD700; }
-    .rk-list-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #FFF; border-top: 1px solid #ECEEF2; display: flex; justify-content: space-around; align-items: center; padding: 6px 0 8px; z-index: 60; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #8E8E93; font-size: 11px; font-weight: 700; cursor: pointer; position: relative; }
-    .nav-item.active { color: #111; font-weight: 900; }
-    .nav-center-mic { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #FDE68A, #F59E0B); color: #111; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-top: -12px; border: 2px solid #FFF; }
+    .tools-grid-16 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px 6px; text-align: center; }
+    .tool-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+    .tool-icon { width: 48px; height: 48px; border-radius: 50%; background: #2A2A35; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .tool-item span { font-size: 10.5px; color: #D0D0DC; }
+
+    .gifts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .gift-card { background: rgba(255,255,255,0.05); border: 1px solid transparent; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; }
+    .gift-card.selected { border-color: var(--gold); background: rgba(255,215,0,0.14); }
+
+    #gift-stage { position: fixed; top: 36%; left: 50%; transform: translate(-50%, -50%); z-index: 500; text-align: center; pointer-events: none; animation: popGift 2.4s ease forwards; }
+    @keyframes popGift {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+      85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -70%) scale(0.9); }
+    }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- TAB 1: ROOMS -->
-    <div id="tab-rooms">
-      <div class="home-top-nav">
-        <div class="home-main-tabs">
-          <div class="hm-tab" onclick="switchHomeMainTab(this)">أتابعه</div>
-          <div class="hm-tab active" onclick="switchHomeMainTab(this)">حفلة</div>
-          <div class="hm-tab" onclick="switchHomeMainTab(this)">بث مباشر</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:14px; font-size:18px; color:#111;">
-          <span onclick="alert('البحث 🔍')" style="cursor:pointer;">🔍</span>
-          <span onclick="alert('السجل 🕒')" style="cursor:pointer;">🕒</span>
-          <span onclick="openLeaderboardModal()" style="cursor:pointer;">🏆</span>
-        </div>
-      </div>
-      <div class="home-sub-filters">
-        <div class="hf-pill active" onclick="filterHomeRooms('all', this)">مشهور</div>
-        <div class="hf-pill" onclick="filterHomeRooms('new', this)">الأحدث</div>
-        <div class="hf-pill" onclick="filterHomeRooms('sy', this)">سوريا</div>
-      </div>
-      <div class="promo-slider-wrap">
-        <div class="promo-slides" id="promoSlides">
-          <div class="promo-slide" onclick="openAristocracyModal()" style="background: linear-gradient(135deg, #3B0764, #7E22CE, #B45309); color:#fff;">
-            <div><div style="font-size:16px; font-weight:900; color:#FDE68A;">تحدي هدايا المشاهير الأسبوعي 🏆</div><div style="font-size:11px; color:#F3E8FF; margin-top:4px;">ادعم نجمك المفضل واربح جوائز ملكية!</div></div>
-            <span style="font-size:44px;">🎁</span>
-          </div>
-          <div class="promo-slide" onclick="openWealthLevelModal()" style="background: linear-gradient(135deg, #1E1B4B, #1D4ED8, #0284C7); color:#fff;">
-            <div><div style="font-size:16px; font-weight:900; color:#BAE6FD;">مسابقة ملوك الديوانية وأبطال الأسبوع 👑</div><div style="font-size:11px; color:#E0F2FE; margin-top:4px;">تصدر قائمة الثروة والجاذبية!</div></div>
-            <span style="font-size:44px;">👑</span>
-          </div>
-          <div class="promo-slide" onclick="openWalletModal()" style="background: linear-gradient(135deg, #78350F, #D97706, #F59E0B); color:#fff;">
-            <div><div style="font-size:16px; font-weight:900; color:#FFFBEB;">عروض شحن العملات الذهبية 🪙</div><div style="font-size:11px; color:#FEF3C7; margin-top:4px;">اشحن الآن واحصل على نقاط VIP مضاعفة!</div></div>
-            <span style="font-size:44px;">💰</span>
-          </div>
-          <div class="promo-slide" onclick="alert('خدمة العملاء 24/7 📩')" style="background: linear-gradient(135deg, #FFF7ED, #FFEDD5); color:#111;">
-            <div><div style="font-size:16px; font-weight:900; color:#9A3412;">يرجى الاتصال بنا • Contact Us</div><div style="font-size:11px; color:#7C2D12; margin-top:4px;">للدعم الفني والوكالات على مدار الساعة</div></div>
-            <span style="font-size:44px;">📩</span>
-          </div>
-        </div>
-        <div class="promo-dots" id="promoDots"><span class="promo-dot active"></span><span class="promo-dot"></span><span class="promo-dot"></span><span class="promo-dot"></span></div>
-        <button class="promo-more-btn" onclick="nextPromoSlide()">أكثر &gt;</button>
-      </div>
-      <div class="rooms-grid" id="roomsGrid"></div>
-    </div>
 
-    <!-- TAB 2 & 3 -->
-    <div id="tab-moments" class="tab-content hidden">
-      <h3 style="color:var(--gold); margin-bottom:12px;">✨ لحظات هيل وليل</h3>
-      <div class="menu-row" style="flex-direction:column; align-items:flex-start; gap:8px;">
-        <div style="color:var(--gold); font-size:13px;">👑 الأمير سعود • VIP 10</div>
-        <p style="font-size:13px;">أجمل سهرة الليلة في ديوانية هيل وليل ☕✨</p>
-      </div>
-    </div>
-    <div id="tab-messages" class="tab-content hidden">
-      <h3 style="color:var(--gold); margin-bottom:12px;">💬 الرسائل والإشعارات</h3>
-      <div class="menu-row"><span>👑 إدارة هيل وليل</span><span style="font-size:11px; color:var(--gold);">أهلاً بك!</span></div>
-    </div>
-    <!-- TAB 4: PROFILE (عندي) -->
-    <div id="tab-profile" class="tab-content hidden">
-      <div class="my-top-area">
-        <div class="my-header-row" onclick="openFullProfile()">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <img src="https://unsplash.com" class="my-avatar" id="myTabAvatar">
-            <div>
-              <div style="font-size:18px; font-weight:900; color:#111;">🤴 ألاكهابهـر 🤴</div>
-              <div class="my-id-pill">💎 ID: 1199330</div>
-              <div style="display:flex; gap:6px; margin-top:3px;">
-                <span class="my-medal" style="background:#3B82F6;">🛡️ 17</span>
-                <span class="my-medal" style="background:#EC4899;">💖 11</span>
-                <span class="my-medal" style="background:#06B6D4;">💠 21</span>
-              </div>
-            </div>
-          </div>
-          <span style="font-size:22px; color:#9CA3AF; font-weight:700;">&lt;</span>
-        </div>
-        <div class="my-stats-bar">
-          <div onclick="openSocialListModal('followers')" style="cursor:pointer;"><div style="font-size:17px; font-weight:900;" class="stat-followers-val">0</div><div style="font-size:11px; color:#6B7280;">تمت متابعة</div></div>
-          <div onclick="openSocialListModal('following')" style="cursor:pointer;"><div style="font-size:17px; font-weight:900;" class="stat-following-val">0</div><div style="font-size:11px; color:#6B7280;">أتابعه</div></div>
-          <div onclick="openSocialListModal('visitors')" style="position:relative; cursor:pointer;">
-            <span class="stat-new-visitors-badge" style="position:absolute; top:-6px; right:-10px; background:#EC4899; color:#fff; font-size:9px; padding:1px 5px; border-radius:8px;">0</span>
-            <div style="font-size:17px; font-weight:900;" class="stat-visitors-val">0</div><div style="font-size:11px; color:#6B7280;">الزائرين</div>
-          </div>
-        </div>
-      </div>
-      <div class="my-vip-card" onclick="openAristocracyModal()">
-        <div style="display:flex; align-items:center; gap:10px;"><span style="font-size:24px;">💎</span><div><div style="font-weight:900; font-size:14px;">إنضمام الان</div><div style="font-size:10px; color:#A1A1AA;">امتيازات الاستقراطية الحصرية</div></div></div>
-        <span style="font-size:12px; font-weight:900;">&lt; VIP Club</span>
-      </div>
-      <div class="my-quick-box">
-        <div onclick="openWealthLevelModal()"><div class="my-q-circle" style="background:#DBEAFE; color:#2563EB;">LV</div><span>مستوى</span></div>
-        <div onclick="openMyBadgesModal()"><div class="my-q-circle" style="background:#EDE9FE; color:#7C3AED;">🏅</div><span>شارات</span></div>
-        <div onclick="alert('وكالتي: 🤴 وكهألة ألكهأبهر 🤴 (ID: 19881)')"><div class="my-q-circle" style="background:#FEF3C7; color:#D97706;">🛡️</div><span>وكالتي</span></div>
-        <div onclick="openRoyalStore()"><div class="my-q-circle" style="background:#FEE2E2; color:#DC2626;">🏪</div><span>متجر</span></div>
-      </div>
-      <div class="my-wallet-box">
-        <div style="font-weight:900; font-size:14px;">المحفظة</div>
-        <div class="my-wallet-grid">
-          <div class="my-w-item" onclick="openWalletModal()" style="background:#FFFBEB; border:1px solid #FDE68A; color:#B45309;"><span style="font-size:24px;">🪙</span><div><div>شحن</div><div style="font-size:12px;" id="profileCoins">100,000 🪙</div></div></div>
-          <div class="my-w-item" onclick="alert('رصيد الدخل: 15,800 💎')" style="background:#FDF2F8; border:1px solid #FBCFE8; color:#BE185D;"><span style="font-size:24px;">💎</span><div><div>الدخل</div><div style="font-size:12px;">15,800 &gt;</div></div></div>
-        </div>
-      </div>
-      <div class="my-list-card">
-        <div class="my-list-row" onclick="alert('المهام اليومية 📋')"><span>📋 مهام</span><span style="color:#9CA3AF;">&lt;</span></div>
-        <div class="my-list-row" onclick="alert('توثيق الحساب ✅')"><span>🪪 تحقيق</span><span style="color:#9CA3AF;">&lt;</span></div>
-        <div class="my-list-row" onclick="alert('سجل اللايف 🎥')"><span>🎥 تسجيل اللايف</span><span style="color:#9CA3AF;">&lt;</span></div>
-        <div class="my-list-row" onclick="alert('الانطباعات ✍️')"><span>✍️ الانطباعات</span><span style="color:#9CA3AF;">&lt;</span></div>
-        <div class="my-list-row" onclick="alert('الحساب & الأمن 🛡️')"><span>🛡️ الحساب &amp; الأمن</span><span style="color:#9CA3AF;">&lt;</span></div>
-        <div class="my-list-row" onclick="openSettingsModal()"><span>⚙️ الاعدادات</span><span style="color:#9CA3AF;">&lt;</span></div>
-      </div>
-    </div>
+<div class="app-shell">
 
-    <!-- VOICE CHAT ROOM -->
-    <div id="voiceRoom" class="voice-room hidden">
-      <div>
-        <div class="vr-header">
-          <div class="vr-info" onclick="openRoomInfoModal()">
-            <img id="vrCover" class="vr-avatar" src="">
-            <div><div style="font-size:14px; font-weight:900;" id="vrTitle">غرفة ملكية</div><div style="font-size:11px; color:var(--gold);" id="vrId">ID: 1199330 ▾</div></div>
-          </div>
-          <button style="background:rgba(255,255,255,0.1); border:none; color:#fff; width:34px; height:34px; border-radius:50%; cursor:pointer;" onclick="closeRoom()">✕</button>
-        </div>
-        <div class="mics-grid" id="micsGrid"></div>
-        <div class="entrance-banner" id="entranceBanner">👑 منورين الغرفة الملكية 🌹🌹</div>
-        <div class="combo-banner hidden" id="comboBanner">
-          <div style="display:flex; align-items:center; gap:8px;"><span style="font-size:24px;" id="cbGiftIcon">🦁</span><div><div style="font-size:11px; font-weight:900;">ملك هيل وليل 👑</div><div style="font-size:10px; color:#FFF3B0;" id="cbTargetText">يدعم المضيف</div></div></div>
-          <div style="font-size:20px; font-weight:900; color:var(--gold);" id="cbMultiplier">x1</div>
-        </div>
-      </div>
-      <div class="chat-box" id="chatBox"></div>
-      <div class="vr-toolbar">
-        <input type="text" id="chatInput" class="vr-input" placeholder="اكتب رسالة..." onkeypress="if(event.key==='Enter') sendChat()">
-        <button class="vr-btn" onclick="sendChat()">➤</button>
-        <button class="vr-btn" onclick="openEmojiDrawer()">😊</button>
-        <button class="vr-btn" id="micToggle" onclick="toggleMic()">🎙️</button>
-        <button class="vr-btn vr-gift-btn" onclick="openGiftDrawer()">🎁</button>
-        <button class="vr-btn" onclick="openToolsDrawer()">⋮</button>
-      </div>
-    </div>
-
-    <!-- ALL MODALS (1 to 18) -->
-    <div id="preBroadcastModal" class="full-screen-modal hidden" style="background:linear-gradient(180deg,#1B0A33,#0D061A);">
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;"><button onclick="closeModal('preBroadcastModal')" style="background:none; border:none; color:#fff; font-size:22px;">✕</button><span style="color:var(--gold); font-weight:900;">🎙️ غرفة صوتية</span><span style="width:22px;"></span></div>
-        <div style="background:rgba(255,255,255,0.08); border-radius:18px; padding:16px; display:flex; align-items:center; gap:14px;">
-          <img id="preRoomImg" src="https://unsplash.com" style="width:70px; height:70px; border-radius:14px; object-fit:cover;">
-          <div style="flex:1;"><div style="font-size:11px; color:var(--gold);">اسم الغرفة</div><input type="text" id="preRoomName" value="وكالة ألاكهـابـهر 👑" style="width:100%; background:rgba(0,0,0,0.3); border:1px solid rgba(255,215,0,0.3); border-radius:10px; padding:8px; color:#fff; font-weight:700;"></div>
-        </div>
-      </div>
-      <button onclick="startMyParty()" style="width:100%; padding:14px; border-radius:25px; border:none; background:linear-gradient(45deg,#FFD700,#FFA500); color:#000; font-size:16px; font-weight:900; cursor:pointer;">بدء الحفلة 🚀</button>
-    </div>
-
-    <div id="roomInfoModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('roomInfoModal')">
-      <div class="bottom-sheet-dark">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px;">
-          <div style="display:flex; align-items:center; gap:12px;"><img id="infoRoomImg" src="" style="width:56px; height:56px; border-radius:14px; border:2px solid var(--gold); object-fit:cover;"><div><div id="infoRoomTitle" style="font-size:16px; font-weight:900;">وكالة ألاكهـابـهر</div><div style="font-size:12px; color:var(--gold);">ID: <span id="infoRoomId">1199330</span></div></div></div>
-          <button onclick="closeModal('roomInfoModal'); openEditRoomModal();" style="background:rgba(255,215,0,0.2); border:1px solid var(--gold); color:var(--gold); width:36px; height:36px; border-radius:50%; cursor:pointer;">📝</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="emptyMicModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('emptyMicModal')">
-      <div class="bottom-sheet-light">
-        <button class="action-list-btn" onclick="takeSelectedSeat()">🎙️ انتقل إلى هذا المقعد</button>
-        <button class="action-list-btn" id="lockSeatBtn" onclick="toggleLockSeat()">🔒 قفل المايك</button>
-        <button class="action-list-btn" onclick="inviteToSeat()">📩 دعوته إلى المايك</button>
-        <button class="action-list-btn" onclick="closeModal('emptyMicModal')">إلغاء</button>
-      </div>
-    </div>
-
-    <div id="userProfileModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('userProfileModal')">
-      <div class="bottom-sheet-light" style="text-align:center; padding-top:24px;">
-        <img id="upAvatar" src="" style="width:76px; height:76px; border-radius:50%; border:3px solid var(--gold); object-fit:cover; margin-top:-50px; background:#fff;">
-        <h3 id="upName" style="font-size:18px; font-weight:900; margin-top:6px;">🤴 ألاكهابهـر 🤴</h3>
-        <div style="background:#FFF8DC; border:1px solid #F59E0B; border-radius:12px; padding:8px; margin:12px 0; font-size:12px; font-weight:900; color:#92400E;">🏰 وكالة ألكهـأبهـر • ID: 19881</div>
-        <div style="display:flex; justify-content:center; gap:8px; margin-top:10px;">
-          <button id="upFollowBtn" onclick="toggleFollowCurrentUser()" style="padding:10px 14px; border-radius:20px; border:1.5px solid #0EA5E9; background:#F0F9FF; color:#0284C7; font-weight:900; cursor:pointer;">+ متابعة</button>
-          <button onclick="closeModal('userProfileModal'); openGiftDrawer();" style="flex:1; padding:10px; border-radius:20px; border:none; background:linear-gradient(45deg,#FFD700,#FF8C00); font-weight:900; cursor:pointer;">🎁 إرسال هدية</button>
-          <button onclick="kickFromSeat()" style="padding:10px 12px; border-radius:20px; border:1px solid #EF4444; background:#FEF2F2; color:#EF4444; font-weight:700; cursor:pointer;">🔇</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="toolsModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('toolsModal')">
-      <div class="bottom-sheet-dark">
-        <div style="text-align:center; font-weight:900; font-size:14px; color:var(--gold);">أداة الغرفة</div>
-        <div class="tools-grid">
-          <div class="tool-item" onclick="closeModal('toolsModal'); openEditRoomModal();"><div class="tool-icon">✏️</div><span>تعديل الغرفة</span></div>
-          <div class="tool-item" onclick="alert('وضع 15 مقعد 💺')"><div class="tool-icon">💺</div><span>وضع الغرفة</span></div>
-          <div class="tool-item" onclick="changeRoomThemeBg(); closeModal('toolsModal');"><div class="tool-icon">🖼️</div><span>خلفية الغرفة</span></div>
-          <div class="tool-item" onclick="document.getElementById('chatBox').innerHTML=''; closeModal('toolsModal');"><div class="tool-icon">🧹</div><span>مسح الدردشة</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div id="editRoomModal" class="full-screen-modal hidden" style="background:#F7F7F9; color:#111; overflow-y:auto; justify-content:flex-start;">
-      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; margin-bottom:16px;">
-        <button onclick="saveRoomEdits()" style="background:none; border:none; font-size:22px; font-weight:900;">&gt;</button>
-        <span style="font-weight:900; font-size:17px;">تعديل الغرفة</span>
-        <button onclick="saveRoomEdits()" style="background:var(--gold); border:none; padding:5px 14px; border-radius:14px; font-weight:900; font-size:13px;">حفظ</button>
-      </div>
-      <div style="text-align:center; margin-bottom:12px;">
-        <div onclick="document.getElementById('roomCoverFileInput').click()" style="position:relative; width:96px; height:96px; margin:0 auto; border-radius:18px; overflow:hidden; border:2px solid var(--gold); cursor:pointer;">
-          <img id="editRoomImgPreview" src="https://unsplash.com" style="width:100%; height:100%; object-fit:cover;">
-          <div style="position:absolute; bottom:6px; left:6px; background:#FFF; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px;">📷</div>
-        </div>
-        <input type="file" id="roomCoverFileInput" accept="image/*" class="hidden" onchange="previewRoomCover(event)">
-      </div>
-      <div style="background:#FFF; border-radius:16px; overflow:hidden; margin-bottom:16px;">
-        <div onclick="editRoomPrompt('editRoomTitleDisplay', 'اسم الغرفة')" style="display:flex; justify-content:space-between; padding:15px 16px; border-bottom:1px solid #F3F4F6; cursor:pointer;"><span style="font-weight:700;">اسم الغرفة</span><span style="color:#D97706; font-weight:700;"><span id="editRoomTitleDisplay">وكالة ألاكهـابـهر</span> &lt;</span></div>
-        <div onclick="changeRoomThemeBg()" style="display:flex; justify-content:space-between; padding:15px 16px; border-bottom:1px solid #F3F4F6; cursor:pointer;"><span style="font-weight:700;">خلفية الغرفة</span><span style="color:#9CA3AF;" id="editRoomBgName">ملكي بنفسجي &lt;</span></div>
-        <div onclick="editRoomPrompt('editRoomWelcomeDisplay', 'رسالة الترحيب')" style="display:flex; justify-content:space-between; padding:15px 16px; cursor:pointer;"><span style="font-weight:700;">رسالة الترحيب</span><span style="color:#D97706; font-weight:700;"><span id="editRoomWelcomeDisplay">منورين 🌹🌹</span> &lt;</span></div>
-      </div>
-    </div>
-
-    <div id="emojiModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('emojiModal')">
-      <div class="bottom-sheet-dark">
-        <div class="gift-tabs">
-          <div class="g-tab active" onclick="renderEmojis('general', this)">general</div>
-          <div class="g-tab" onclick="renderEmojis('vip', this)">VIP</div>
-          <div class="g-tab" onclick="renderEmojis('lion', this)">Lion</div>
-        </div>
-        <div class="emoji-grid" id="emojiGrid"></div>
-      </div>
-    </div>
-
-    <div id="fullProfileModal" class="full-profile-view hidden">
-      <div class="dp-cover">
-        <div class="dp-top-actions" style="direction: ltr;">
-          <button class="dp-cover-btn" onclick="openPersonalCenter()">📝</button>
-          <button class="dp-cover-btn" onclick="closeModal('fullProfileModal')">&gt;</button>
-        </div>
-        <div class="dp-cover-slider" id="dpCoverSlider"><img src="https://unsplash.com"><img src="https://unsplash.com"></div>
-      </div>
-      <div class="dp-card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-          <div style="text-align:right; flex:1;"><div style="font-size:19px; font-weight:900;">🤴 ألاكهابهـر 🤴</div><div style="margin:4px 0;"><span class="my-id-pill">💎 ID: 1199330</span> <span style="background:#38BDF8; color:#fff; font-size:11px; padding:2px 8px; border-radius:12px;">♂ 20</span></div></div>
-          <img src="https://unsplash.com" class="dp-avatar">
-        </div>
-        <p style="font-size:12px; color:#6B7280; margin:12px 0;">أقول شيئاً لجعل الآخرين يعرفون لك .</p>
-        <div style="display:flex; justify-content:space-around; text-align:center; padding:10px 0; border-top:1px solid #F3F4F6; border-bottom:1px solid #F3F4F6;">
-          <div onclick="openSocialListModal('followers')" style="cursor:pointer;"><div style="font-size:17px; font-weight:900;" class="stat-followers-val">0</div><div style="font-size:11px; color:#6B7280;">تمت متابعة</div></div>
-          <div onclick="openSocialListModal('following')" style="cursor:pointer;"><div style="font-size:17px; font-weight:900;" class="stat-following-val">0</div><div style="font-size:11px; color:#6B7280;">أتابعه</div></div>
-          <div onclick="openSocialListModal('visitors')" style="cursor:pointer;"><div style="font-size:17px; font-weight:900;" class="stat-visitors-val">0</div><div style="font-size:11px; color:#6B7280;">الزائرين</div></div>
-        </div>
-        <div class="dp-guild-box"><div style="text-align:right;"><div style="font-weight:900; font-size:13px;">🤴 وكهألة ألكهأبهر 🤴</div><div style="font-size:11px; color:#92400E;">ID: 19881</div></div><img src="https://unsplash.com" style="width:42px; height:42px; border-radius:10px; object-fit:cover;"></div>
-        <div class="dp-cp-banner"><div class="dp-cp-slot">💺</div><div style="font-size:32px;">💖</div><div class="dp-cp-slot"><img src="https://unsplash.com" style="width:100%; height:100%; object-fit:cover;"></div></div>
-        <div class="dp-podium">
-          <div><div class="dp-rank-ring"><img src="https://unsplash.com" style="width:100%;height:100%;object-fit:cover;"><span class="dp-rank-num">3</span></div><div style="font-size:10px;">المركز 3</div></div>
-          <div style="transform:scale(1.12);"><div class="dp-rank-ring"><img src="https://unsplash.com" style="width:100%;height:100%;object-fit:cover;"><span class="dp-rank-num">1</span></div><div style="font-size:11px; font-weight:900;">المركز 1</div></div>
-          <div><div class="dp-rank-ring"><img src="https://unsplash.com" style="width:100%;height:100%;object-fit:cover;"><span class="dp-rank-num">2</span></div><div style="font-size:10px;">المركز 2</div></div>
-        </div>
-        <div class="dp-inv-tabs">
-          <div class="dp-inv-tab active" onclick="renderProfileInventory('gifts', this)">هدية</div>
-          <div class="dp-inv-tab" onclick="renderProfileInventory('frames', this)">اطار</div>
-          <div class="dp-inv-tab" onclick="renderProfileInventory('rides', this)">مركبة</div>
-          <div class="dp-inv-tab" onclick="renderProfileInventory('badges', this)">شارات</div>
-        </div>
-        <div class="dp-inv-grid" id="dpInventoryGrid"></div>
-      </div>
-    </div>
-
-    <div id="personalCenterModal" class="pc-modal hidden">
-      <div class="pc-header"><button onclick="savePersonalCenter()" style="background:none; border:none; font-size:20px; font-weight:900;">&gt;</button><span style="font-weight:900;">المركز الشخصي</span><button onclick="savePersonalCenter()" style="background:var(--gold); border:none; padding:4px 12px; border-radius:12px; font-size:12px; font-weight:900;">حفظ</button></div>
-      <div class="pc-row" onclick="document.getElementById('pcAvatarInput').click()"><span>بروفيل</span><div class="pc-val"><img id="pcAvatarPreview" src="https://unsplash.com" style="width:42px; height:42px; border-radius:50%; object-fit:cover;"><span>&lt;</span></div><input type="file" id="pcAvatarInput" accept="image/*" class="hidden" onchange="previewPcAvatar(event)"></div>
-      <div style="padding:16px; border-bottom:1px solid #F3F4F6;"><div style="font-weight:700; margin-bottom:10px;">ألبوم (5 صور كحد أقصى)</div><div style="display:flex; gap:10px; flex-wrap:wrap;" id="pcAlbumGrid"><img src="https://unsplash.com" class="pc-album-img"><div class="pc-add-photo" onclick="document.getElementById('pcAlbumInput').click()">+</div></div><input type="file" id="pcAlbumInput" accept="image/*" class="hidden" onchange="addAlbumPhoto(event)"></div>
-      <div class="pc-row" onclick="editPcField('pcNickname', 'اللقب الجديد')"><span>لقبة</span><div class="pc-val"><span id="pcNickname" style="color:#111; font-weight:700;">🤴 ألاكهابهـر 🤴</span><span>&lt;</span></div></div>
-      <div class="pc-row" onclick="editPcField('pcBio', 'التوقيع الجديد')"><span>توقيع</span><div class="pc-val"><span id="pcBio">أقول شيئاً لجعل الآخرين يعرفون لك .</span><span>&lt;</span></div></div>
-    </div>
-
-    <div id="royalStoreModal" class="store-modal hidden">
-      <div>
-        <div class="st-header"><button onclick="closeModal('royalStoreModal')" style="background:none; border:none; color:#fff; font-size:22px;">&gt;</button><span style="font-weight:900;">متجر</span><button onclick="openBackpackModal()" style="background:rgba(255,215,0,0.15); border:1px solid #FFD700; color:#FFD700; padding:4px 10px; border-radius:14px; font-size:12px;">حقيبة الظهر 🎒</button></div>
-        <div class="st-main-tabs"><div class="st-m-tab active" onclick="switchStoreTab('frames', this)">اطار</div><div class="st-m-tab" onclick="switchStoreTab('rides', this)">مركبة</div></div>
-        <div class="st-preview-stage"><div class="st-avatar-wrap"><img id="stPreviewAvatar" src="https://unsplash.com" class="st-avatar-img"><div class="st-frame-overlay" id="stFramePreview">👑</div></div></div>
-      </div>
-      <div class="st-grid" id="storeItemsGrid"></div>
-      <div class="st-footer"><span style="font-weight:900; color:#FFD700;">🪙 <span id="stUserCoins">100,000</span></span><button class="st-buy-btn" onclick="buySelectedStoreItem()">شراء 🛒</button></div>
-    </div>
-
-    <div id="backpackModal" class="store-modal hidden" style="z-index: 195;">
-      <div>
-        <div class="st-header"><button onclick="closeModal('backpackModal')" style="background:none; border:none; color:#fff; font-size:22px;">&gt;</button><span style="font-weight:900;">حقيبة الظهر</span><span style="width:24px;"></span></div>
-        <div class="st-main-tabs"><div class="st-m-tab active" onclick="switchBackpackTab('frames', this)">اطار</div><div class="st-m-tab" onclick="switchBackpackTab('rides', this)">مركبة</div></div>
-        <div class="st-preview-stage"><div class="st-avatar-wrap"><img src="https://unsplash.com" class="st-avatar-img"><div class="st-frame-overlay hidden" id="bpFramePreview">👑</div></div></div>
-      </div>
-      <div style="flex:1; background:#1C1C22; border-radius: 50% 50% 0 0 / 24px 24px 0 0; display:flex; flex-direction:column; overflow-y:auto; padding:20px 14px;"><div class="st-grid" id="backpackItemsGrid" style="background:transparent; padding:0;"></div></div>
-      <div class="st-footer hidden" id="bpEquipFooter"><button class="st-buy-btn" style="width:100%;" onclick="equipSelectedBackpackItem()">ارتداء وتفعيل ✨</button></div>
-    </div>
-
-    <div id="aristocracyModal" class="aristo-modal hidden">
-      <div>
-        <div style="background:#FFF; color:#111; display:flex; justify-content:space-between; padding:14px 16px;"><button onclick="closeModal('aristocracyModal')" style="background:none; border:none; font-size:22px;">&gt;</button><span style="font-weight:900;">مركز الاستقراطية</span><span style="width:24px;"></span></div>
-        <div class="ar-vip-tabs"><div class="ar-v-tab active" onclick="selectVipTier(1, this)">VIP1</div><div class="ar-v-tab" onclick="selectVipTier(2, this)">VIP2</div><div class="ar-v-tab" onclick="selectVipTier(3, this)">VIP3</div><div class="ar-v-tab" onclick="selectVipTier(4, this)">VIP4</div><div class="ar-v-tab" onclick="selectVipTier(5, this)">VIP5</div><div class="ar-v-tab" onclick="selectVipTier(6, this)">VIP6</div></div>
-        <div style="text-align:center; padding:16px;"><div class="ar-crest" id="arCrestBox"><span style="font-size:34px;">👑</span><span style="font-size:20px; font-weight:900; color:#FDE68A;" id="arRomanNum">I</span></div><div id="arStatusText" style="font-size:14px; color:#D4D4D8;">لم يحصل الاستقراطية بعد</div></div>
-        <div class="ar-perks-grid"><div class="ar-perk-card"><div style="font-size:28px;">🛡️</div><div style="font-size:11px;">شارة</div></div><div class="ar-perk-card"><div style="font-size:16px; font-weight:900; color:#FDE68A;">NAME</div><div style="font-size:11px;">اسم ملون</div></div><div class="ar-perk-card"><div style="font-size:28px;">👑</div><div style="font-size:11px;">غطاء الرأس</div></div><div class="ar-perk-card"><div style="font-size:28px;">🏎️</div><div style="font-size:11px;">مركب الدخول</div></div><div class="ar-perk-card"><div style="font-size:28px;">🎙️</div><div style="font-size:11px;">الموجة الصوتية</div></div><div class="ar-perk-card"><div style="font-size:28px;">💬</div><div style="font-size:11px;">فقاعة الدردشة</div></div></div>
-      </div>
-      <div class="st-footer"><span style="font-size:13px; font-weight:900; color:#FDE68A;" id="arPriceText">6M كونيزات / 30 يومًا</span><button class="st-buy-btn" onclick="joinAristocracy()">انضمام الاستقراطية</button></div>
-    </div>
-
-    <div id="wealthLevelModal" class="level-modal hidden">
-      <div class="lv-tabs"><button onclick="closeModal('wealthLevelModal')" style="background:none; border:none; color:#fff; font-size:20px;">&gt;</button><div class="lv-tab active" onclick="switchWealthTab('wealth', this)">ثروة</div><div class="lv-tab" onclick="switchWealthTab('charm', this)">جاذبية</div><div class="lv-tab" onclick="switchWealthTab('room', this)">غرفة</div></div>
-      <div style="padding:20px 16px; display:flex; justify-content:space-between; align-items:center;">
-        <div><div style="font-size:16px; font-weight:900; margin-bottom:6px;">🤴 ألاكهابهـر 🤴</div><div style="font-size:12px;"><span id="wealthRemainingPoints" style="font-weight:900;">687159</span> <span id="lvTypeLabel">ثروة الترقية إلى</span> <span style="background:#fff; color:#111; font-size:10px; padding:1px 6px; border-radius:8px;" id="nextLvBadge">Lv.22</span></div></div>
-        <div class="lv-shield-box" id="lvShieldCard"><span style="font-size:34px;">💠</span><span style="font-size:13px; font-weight:900;" id="currentLvText">Lv.21</span></div>
-      </div>
-      <div class="lv-card-box"><div style="font-weight:900; margin-bottom:6px;">الطريق لرفع المستوى</div><p id="lvHowToText" style="font-size:11px; color:#9CA3AF;">أنفق العملات الذهبية في إرسال الهدايا داخل الغرف واكسب نقاط خبرة الثروة.</p></div>
-      <div class="lv-card-box">
-        <div style="font-weight:900; margin-bottom:12px;" id="lvTableTitle">مستوى الثروة</div>
-        <div class="lv-tier-row"><span class="lv-badge-pill" style="background:#34D399;">💠 1</span><span>Lv1 - Lv19</span></div>
-        <div class="lv-tier-row"><span class="lv-badge-pill" style="background:#38BDF8;">💠 20</span><span>Lv20 - Lv39</span></div>
-        <div class="lv-tier-row"><span class="lv-badge-pill" style="background:#A855F7;">💠 40</span><span>Lv40 - Lv59</span></div>
-        <div class="lv-tier-row"><span class="lv-badge-pill" style="background:#F59E0B;">👑 60</span><span>Lv60 - Lv79</span></div>
-        <div class="lv-tier-row"><span class="lv-badge-pill" style="background:#EC4899;">🏆 80</span><span>Lv80 - Lv100</span></div>
-      </div>
-    </div>
-
-    <div id="myBadgesModal" class="badges-modal hidden">
-      <div style="padding:16px; display:flex; justify-content:space-between;"><button onclick="closeModal('myBadgesModal')" style="background:none; border:none; color:#fff; font-size:22px;">&gt;</button><span style="font-weight:900;">شارتي</span><span style="width:24px;"></span></div>
-      <div style="background:rgba(255,255,255,0.06); border-radius:16px; padding:14px; margin:0 16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;"><span>عرض الشارة</span><button onclick="alert('تم حفظ الشارات ✅')" style="background:#F59E0B; border:none; padding:5px 16px; border-radius:16px; font-weight:900;">ارتداء</button></div>
-        <div style="display:flex; gap:12px; margin-top:12px;"><div class="bd-slot">💖</div><div class="bd-slot">👑</div><div class="bd-slot">🦁</div><div class="bd-slot empty">+</div></div>
-      </div>
-      <div style="display:flex; justify-content:center; gap:30px; margin:16px 0;"><div class="bd-tab active" onclick="switchBadgesTab('achievement', this)">شارة الإنجاز</div><div class="bd-tab" onclick="switchBadgesTab('special', this)">شارة خاصة</div></div>
-      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:12px; padding:0 16px;" id="badgesGrid"></div>
-    </div>
-
-    <div id="walletModal" class="wallet-modal hidden">
-      <div style="background:linear-gradient(180deg,#FDF3D7,#FFF); padding:16px;">
-        <div style="display:flex; justify-content:space-between;"><button onclick="closeModal('walletModal')" style="background:none; border:none; font-size:22px;">&gt;</button><span style="font-weight:900;">المحفظة</span><span style="width:24px;"></span></div>
-        <div class="wl-gold-card"><div><div style="font-weight:900;">🤴 ألاكهابهـر 🤴</div><div style="font-size:24px; font-weight:900; color:#FFF;">🪙 <span id="wlBalanceText">100,000</span></div></div><span style="font-size:12px; color:#FFF;">التفاصيل &lt;</span></div>
-      </div>
-      <div style="padding:16px; font-weight:900;">شحن</div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:0 16px;">
-        <div class="wl-pack-card" onclick="rechargePack(20000, '$0.99')"><div style="padding:12px;">🪙<div style="font-weight:900;">20.0K</div></div><div class="wl-pack-price">$0.99</div></div>
-        <div class="wl-pack-card" onclick="rechargePack(100000, '$4.99')"><div style="padding:12px;">💰<div style="font-weight:900;">100.0K</div></div><div class="wl-pack-price">$4.99</div></div>
-        <div class="wl-pack-card" onclick="rechargePack(200000, '$9.99')"><div style="padding:12px;">👑<div style="font-weight:900;">200.0K</div></div><div class="wl-pack-price">$9.99</div></div>
-        <div class="wl-pack-card" onclick="rechargePack(1000000, '$49.99')"><div style="padding:12px;">💎<div style="font-weight:900;">1.0M</div></div><div class="wl-pack-price">$49.99</div></div>
-        <div class="wl-pack-card" onclick="rechargePack(2000000, '$99.99')"><div style="padding:12px;">🏆<div style="font-weight:900;">2.0M</div></div><div class="wl-pack-price">$99.99</div></div>
-      </div>
-    </div>
-
-    <div id="leaderboardModal" class="rank-modal hidden">
-      <div style="display:flex; justify-content:space-between; padding:14px 16px; background:#111116;"><button onclick="closeModal('leaderboardModal')" style="background:none; border:none; color:#fff; font-size:22px;">&gt;</button><div style="display:flex; gap:18px; font-weight:700; color:#8E8E93;"><div class="rk-m-tab active" onclick="switchRankCat('wealth', this)">ثروة</div><div class="rk-m-tab" onclick="switchRankCat('charm', this)">جاذبية</div><div class="rk-m-tab" onclick="switchRankCat('room', this)">غرفة</div></div><span style="width:24px;"></span></div>
-      <div style="display:flex; margin:12px 36px 28px; background:#16161D; border:1.5px solid #D4AF37; border-radius:25px; padding:4px;"><div class="rk-t-btn active" onclick="switchRankTime('daily', this)">يومية</div><div class="rk-t-btn" onclick="switchRankTime('weekly', this)">اسبوعية</div><div class="rk-t-btn" onclick="switchRankTime('monthly', this)">شهريا</div></div>
-      <div style="display:flex; gap:8px; padding:26px 12px 18px;" id="rkPodiumArea"></div>
-      <div id="rkRestList"></div>
-    </div>
-
-    <div id="settingsModal" class="pc-modal hidden" style="display:flex; flex-direction:column; justify-content:space-between;">
-      <div>
-        <div class="pc-header"><button onclick="closeModal('settingsModal')" style="background:none; border:none; font-size:22px;">&gt;</button><span style="font-weight:900;" id="stScreenTitle">Settings</span><span style="width:24px;"></span></div>
-        <div class="pc-row" onclick="openLanguageModal()"><span>🌐 <span id="lblLang">Language</span></span><div class="pc-val"><span id="currentLangName" style="color:#111; font-weight:700;">English</span><span>&lt;</span></div></div>
-        <div class="pc-row" onclick="alert('Blacklist empty 🚫')"><span>🚫 <span id="lblBlacklist">Blacklist</span></span><span class="pc-val">&lt;</span></div>
-        <div class="pc-row" onclick="clearAppCache()"><span>🧹 <span id="lblCache">Clear Cache</span></span><div class="pc-val"><span id="cacheSizeText">14.2 MB</span><span>&lt;</span></div></div>
-        <div class="pc-row" onclick="alert('Hail & Lail v1.0.0 👑')"><span>ℹ️ <span id="lblAbout">About Hail & Lail</span></span><span class="pc-val">&lt;</span></div>
-        <div class="pc-row" onclick="alert('Privacy Policy 🛡️')"><span>🛡️ <span id="lblPrivacy">Privacy Policy</span></span><span class="pc-val">&lt;</span></div>
-        <div class="pc-row" onclick="alert('User Agreement 📄')"><span>📄 <span id="lblTerms">User Agreement</span></span><span class="pc-val">&lt;</span></div>
-        <div class="pc-row" onclick="closeModal('settingsModal')"><span>🚪 <span id="lblLogout">Log Out</span></span><span class="pc-val">&lt;</span></div>
-      </div>
-      <div style="text-align:center; padding:24px;"><button style="background:none; border:none; color:#F87171; font-weight:700;" id="lblDeleteAcc">Delete Account</button></div>
-    </div>
-
-    <div id="languagePickerModal" class="modal-backdrop hidden" style="z-index:210;" onclick="if(event.target===this) closeModal('languagePickerModal')">
-      <div class="bottom-sheet-light">
-        <button class="action-list-btn" onclick="setAppLanguage('en', 'English')">🇺🇸 English</button>
-        <button class="action-list-btn" onclick="setAppLanguage('ar', 'العربية')">🇸🇾 العربية</button>
-        <button class="action-list-btn" onclick="setAppLanguage('tr', 'Türkçe')">🇹🇷 Türkçe</button>
-        <button class="action-list-btn" onclick="setAppLanguage('fr', 'Français')">🇫🇷 Français</button>
-        <button class="action-list-btn" onclick="closeModal('languagePickerModal')">Cancel</button>
-      </div>
-    </div>
-
-    <div id="socialListModal" class="pc-modal hidden" style="z-index:198;">
-      <div class="pc-header"><button onclick="closeModal('socialListModal')" style="background:none; border:none; font-size:22px;">&gt;</button><span style="font-weight:900;" id="socialModalTitle">متابعين</span><span style="width:24px;"></span></div>
-      <div id="socialUsersContainer"></div>
-    </div>
-
-    <!-- Gift Drawer & Bottom Nav -->
-    <div id="giftDrawer" class="gift-drawer hidden">
-      <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="font-weight:900; color:var(--gold);">🎁 إرسال الهدايا</span><span style="font-size:11px; color:var(--gold);">رصيدك: <b id="drawerCoins">100,000</b> 🪙</span><button onclick="closeGiftDrawer()" style="background:none; border:none; color:#fff;">✕</button></div>
-      <div class="recipient-bar" id="recipientBar"></div>
-      <div class="gift-tabs"><div class="g-tab active" onclick="filterGifts('all', this)">🔥 الكل</div><div class="g-tab" onclick="filterGifts('popular', this)">✨ شائع</div><div class="g-tab" onclick="filterGifts('royal', this)">👑 ملكي</div><div class="g-tab" onclick="filterGifts('vip', this)">💎 VIP</div></div>
-      <div class="gifts-grid" id="giftsGrid"></div>
-      <div class="gift-footer"><div class="qty-group"><button class="qty-btn active" onclick="setQty(1, this)">x1</button><button class="qty-btn" onclick="setQty(10, this)">x10</button><button class="qty-btn" onclick="setQty(99, this)">x99</button></div><button class="send-pill-btn" onclick="triggerGiftSend(true)">إرسال الدعم 🚀</button></div>
-    </div>
-    <div id="comboTapBtn" class="combo-tap-btn hidden" onclick="triggerGiftSend(false)"><span style="font-size:11px;">تكبيس!</span><span id="tapCounterText" style="font-size:18px;">x1</span></div>
-    <div id="giftOverlay" class="gift-overlay hidden"><div style="font-size:115px;" id="animIcon">🦁</div></div>
-
-    <nav class="bottom-nav">
-      <div class="nav-item active" onclick="switchTab('rooms', this)"><span style="font-size:20px;">🏠</span><span>Home</span></div>
-      <div class="nav-item" onclick="switchTab('moments', this)"><span style="font-size:20px;">🪐</span><span>Moments</span></div>
-      <div class="nav-item" onclick="openPreBroadcast()"><div class="nav-center-mic">🎙️</div><span style="color:#111; font-weight:900;">My Room</span></div>
-      <div class="nav-item" onclick="switchTab('messages', this)"><span style="position:absolute; top:-2px; right:4px; background:#EF4444; color:#fff; font-size:9px; padding:1px 5px; border-radius:10px;">9</span><span style="font-size:20px;">💬</span><span>Chat</span></div>
-      <div class="nav-item" onclick="switchTab('profile', this)"><span style="font-size:20px;">👤</span><span>Me</span></div>
-    </nav>
+  <!-- 1. شاشة البداية وتسجيل الدخول -->
+  <div id="login-screen">
+    <div class="app-logo">👑</div>
+    <h1 style="font-size: 28px; color: var(--gold); margin-bottom: 5px;">هيل وليل</h1>
+    <p style="color: var(--text-muted); font-size: 13.5px; margin-bottom: 28px;">غرف دردشة صوتية حية • وكالات • هدايا ملكية</p>
+    <button class="btn btn-gold" onclick="loginUser('زائر ملكي')">⚡ دخول سريع كزائر</button>
+    <button class="btn btn-pink" onclick="loginUser('عضو VIP')">📱 الدخول برقم الهاتف</button>
   </div>
 
-  <script>
-    let coins = 100000, mySeat = -1, micMuted = false, currentGiftCat = 'all', selectedGift = null, selectedQty = 1, selectedRecipient = "المضيف 👑", comboStreak = 0, comboTimer = null, selectedSeatIdx = -1, wealthPointsLeft = 687159, currentWealthLvl = 21;
-    let currentRoomData = { id: "1199330", title: "وكالة ألاكهـابـهر 👑", welcome: "منورين 🌹🌹", img: "https://unsplash.com" };
-    const rooms = [
-      { id: "1199330", title: "Familia STRONG", host: "🤴 ألاكهابهـر 🤴", flag: "🇸🇾", users: 20, lvl: "L3", rank: "1", cat: "sy", img: "https://unsplash.com" },
-      { id: "778812", title: "Agência Bolo Fofo", host: "شام الياسمين", flag: "🇸🇦", users: 24, lvl: "L4", rank: "2", cat: "new", img: "https://unsplash.com" },
-      { id: "990011", title: "Agencia OLIMPO", host: "الشيخ زايد", flag: "🇦🇪", users: 17, lvl: "L3", rank: "3", cat: "all", img: "https://unsplash.com" },
-      { id: "6611442", title: "وكالة شموخ العرب", host: "الوكيل النعيمي", flag: "🇸🇾", users: 37, lvl: "L6", rank: "", cat: "sy", img: "https://unsplash.com" }
-    ];
-    const gifts = [
-      { name: "وردة ملكية", icon: "🌹", price: 10, cat: "popular" }, { name: "فنجان هيل", icon: "☕", price: 50, cat: "popular" },
-      { name: "قلب ماسي", icon: "💖", price: 100, cat: "popular" }, { name: "تاج الذهب", icon: "👑", price: 1000, cat: "royal" },
-      { name: "صقر ذهبي", icon: "🦅", price: 2000, cat: "royal" }, { name: "سيارة فيراري", icon: "🏎️", price: 3500, cat: "vip" },
-      { name: "أسد أسطوري", icon: "🦁", price: 10000, cat: "vip" }, { name: "تنين النار", icon: "🐉", price: 15000, cat: "vip" }
-    ];
-    selectedGift = gifts[0];
-    const emojisData = {
-      general: [{ icon: "😡", name: "Angry" }, { icon: "😅", name: "Awkward" }, { icon: "👋", name: "Bye" }, { icon: "🥳", name: "CheerL" }, { icon: "😘", name: "Kiss" }, { icon: "👍", name: "Like" }, { icon: "😂", name: "Laugh" }, { icon: "😭", name: "Cry" }, { icon: "😎", name: "Cool" }, { icon: "❤️", name: "Love" }],
-      vip: [{ icon: "👑", name: "King" }, { icon: "💎", name: "Diamond" }, { icon: "🥂", name: "Cheers" }, { icon: "🚀", name: "Rocket" }, { icon: "🌟", name: "Star" }],
-      lion: [{ icon: "🦁", name: "Roar" }, { icon: "🐾", name: "Paw" }, { icon: "🏆", name: "Champ" }, { icon: "⚡", name: "Power" }, { icon: "🔥", name: "Fury" }]
-    };
-    const seatsData = [
-      { name: "🤴 ألاكهابهـر 🤴", avatar: "https://unsplash.com", speaking: true, charm: 1250, id: "1199330" },
-      { name: "شام ✨", avatar: "https://unsplash.com", speaking: false, charm: 430, id: "884421" },
-      null, null, null, null, null, null, null, null, null, null, null, null, null
-    ];
+  <!-- الهيدر العلوي -->
+  <div class="top-bar">
+    <div style="font-size: 18px; font-weight: 800; color: var(--gold);">👑 هيل وليل</div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <div class="balance-badge" onclick="switchTab('profile')">💎 <span id="top-diamonds">5,000</span></div>
+      <div class="balance-badge" style="border-color: #F72585; color: #FF85B3;" onclick="switchTab('profile')">🫘 <span id="top-beans">1,200</span></div>
+    </div>
+  </div>
 
-    function renderHomeRooms(filterCat = 'all') {
-      const grid = document.getElementById('roomsGrid'); grid.innerHTML = '';
-      (filterCat === 'all' ? rooms : rooms.filter(r => r.cat === filterCat)).forEach((r) => {
-        const idx = rooms.indexOf(r);
-        grid.innerHTML += `<div class="room-card" onclick="openRoom(${idx})"><div class="room-cover" style="background-image:url('${r.img}')"><span class="room-party-badge">حفلة 🎙️</span>${r.rank ? `<span class="room-rank-crown">👑 ${r.rank}</span>` : ''}<span class="room-lvl-badge">${r.lvl}</span><div class="room-bottom-bar"><div style="font-size:13px; font-weight:900;">${r.title}</div><div style="display:flex; justify-content:space-between; font-size:11px; color:#FDE68A;"><span>${r.flag} ${r.host}</span><span>📶 ${r.users}</span></div></div></div></div>`;
-      });
-    }
-    renderHomeRooms('all');
-    function switchHomeMainTab(el) { document.querySelectorAll('.hm-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
-    function filterHomeRooms(cat, el) { document.querySelectorAll('.hf-pill').forEach(p => p.classList.remove('active')); el.classList.add('active'); renderHomeRooms(cat); }
-    let currentSlideIdx = 0;
-    function nextPromoSlide() {
-      currentSlideIdx = (currentSlideIdx + 1) % 4;
-      const track = document.getElementById('promoSlides');
-      if (track) track.style.transform = `translateX(${(document.documentElement.dir === 'rtl' ? 1 : -1) * currentSlideIdx * 100}%)`;
-      document.querySelectorAll('.promo-dot').forEach((d, i) => d.classList.toggle('active', i === currentSlideIdx));
-    }
-    setInterval(nextPromoSlide, 3500);
-    function switchTab(tabName, el) { ['rooms', 'moments', 'messages', 'profile'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden')); document.getElementById('tab-' + tabName).classList.remove('hidden'); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); if (el) el.classList.add('active'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function openPreBroadcast() { document.getElementById('preBroadcastModal').classList.remove('hidden'); }
-    function startMyParty() { currentRoomData = { id: "1199330", title: document.getElementById('preRoomName').value || "وكالة ألاكهـابـهر 👑", welcome: "منورين 🌹🌹", img: document.getElementById('preRoomImg').src }; closeModal('preBroadcastModal'); launchRoomUI(); }
-    function openRoom(idx) { const r = rooms[idx]; currentRoomData = { id: r.id, title: r.title, welcome: "منورين 🌹🌹", img: r.img }; launchRoomUI(); }
-    function launchRoomUI() { document.getElementById('vrTitle').innerText = currentRoomData.title; document.getElementById('vrId').innerText = `ID: ${currentRoomData.id} ▾`; document.getElementById('vrCover').src = currentRoomData.img; document.getElementById('entranceBanner').innerText = `👑 ${currentRoomData.welcome}`; document.getElementById('voiceRoom').classList.remove('hidden'); renderMics(); }
-    function closeRoom() { document.getElementById('voiceRoom').classList.add('hidden'); closeGiftDrawer(); document.getElementById('comboTapBtn').classList.add('hidden'); }
-    function openRoomInfoModal() { document.getElementById('infoRoomImg').src = currentRoomData.img; document.getElementById('infoRoomTitle').innerText = currentRoomData.title; document.getElementById('infoRoomId').innerText = currentRoomData.id; document.getElementById('roomInfoModal').classList.remove('hidden'); }
-    function renderMics() {
-      const mGrid = document.getElementById('micsGrid'); mGrid.innerHTML = '';
-      seatsData.forEach((seat, i) => {
-        if (seat && seat.locked) mGrid.innerHTML += `<div class="mic-seat" onclick="handleSeatClick(${i})"><div class="mic-circle" style="background:rgba(255,0,0,0.15);">🔒</div><div class="mic-name">مقفل</div></div>`;
-        else if (seat) mGrid.innerHTML += `<div class="mic-seat" onclick="handleSeatClick(${i})"><div class="mic-circle occupied ${seat.speaking ? 'speaking' : ''}" id="micCircle-${i}"><img src="${seat.avatar}"></div><div class="mic-name">${seat.name}</div><div class="mic-charm">💎 ${seat.charm}</div></div>`;
-        else mGrid.innerHTML += `<div class="mic-seat" onclick="handleSeatClick(${i})"><div class="mic-circle">💺</div><div class="mic-name">مايك ${i + 1}</div></div>`;
-      });
-    }
-    function handleSeatClick(i) { selectedSeatIdx = i; const seat = seatsData[i]; if (seat && !seat.locked) inspectSocialUser(seat.name, seat.id, seat.avatar); else { document.getElementById('lockSeatBtn').innerText = (seat && seat.locked) ? "🔓 افتح المقعد" : "🔒 قفل المايك"; document.getElementById('emptyMicModal').classList.remove('hidden'); } }
-    function takeSelectedSeat() { if (selectedSeatIdx === -1 || (seatsData[selectedSeatIdx] && seatsData[selectedSeatIdx].locked)) return; if (mySeat !== -1) seatsData[mySeat] = null; seatsData[selectedSeatIdx] = { name: "🤴 ألاكهابهـر 🤴", avatar: "https://unsplash.com", speaking: !micMuted, charm: 0, id: "1199330" }; mySeat = selectedSeatIdx; closeModal('emptyMicModal'); renderMics(); }
-    function toggleLockSeat() { const c = seatsData[selectedSeatIdx]; seatsData[selectedSeatIdx] = (c && c.locked) ? null : { locked: true }; closeModal('emptyMicModal'); renderMics(); }
-    function inviteToSeat() { closeModal('emptyMicModal'); alert("تم إرسال الدعوة 📩"); }
-    function kickFromSeat() { if (mySeat === selectedSeatIdx) mySeat = -1; seatsData[selectedSeatIdx] = null; closeModal('userProfileModal'); renderMics(); }
-    function openToolsDrawer() { document.getElementById('toolsModal').classList.remove('hidden'); }
-    function openEditRoomModal() { document.getElementById('editRoomImgPreview').src = currentRoomData.img; document.getElementById('editRoomTitleDisplay').innerText = currentRoomData.title; document.getElementById('editRoomWelcomeDisplay').innerText = currentRoomData.welcome; document.getElementById('editRoomModal').classList.remove('hidden'); }
-    function previewRoomCover(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { currentRoomData.img = ev.target.result; document.getElementById('editRoomImgPreview').src = ev.target.result; document.getElementById('vrCover').src = ev.target.result; }; r.readAsDataURL(f); }
-    function editRoomPrompt(id, msg) { const v = prompt(msg, document.getElementById(id).innerText); if (v) document.getElementById(id).innerText = v; }
-    let bgIdx = 0; const roomBgs = [{ name: "ملكي بنفسجي", css: "radial-gradient(circle at top, #3B126B, #120624 65%, #080212)" }, { name: "ليالي ذهبية", css: "radial-gradient(circle at top, #78350F, #1C1004 65%, #090501)" }];
-    function changeRoomThemeBg() { bgIdx = (bgIdx + 1) % roomBgs.length; document.getElementById('editRoomBgName').innerText = roomBgs[bgIdx].name + " <"; document.getElementById('voiceRoom').style.background = roomBgs[bgIdx].css; }
-    function saveRoomEdits() { currentRoomData.title = document.getElementById('editRoomTitleDisplay').innerText; currentRoomData.welcome = document.getElementById('editRoomWelcomeDisplay').innerText; document.getElementById('vrTitle').innerText = currentRoomData.title; document.getElementById('entranceBanner').innerText = `👑 ${currentRoomData.welcome}`; closeModal('editRoomModal'); }
-    function openEmojiDrawer() { renderEmojis('general'); document.getElementById('emojiModal').classList.remove('hidden'); }
-        function renderEmojis(cat, el) {
-      if (el) { document.querySelectorAll('#emojiModal .g-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
-      const g = document.getElementById('emojiGrid'); g.innerHTML = '';
-      (emojisData[cat] || []).forEach(i => g.innerHTML += `<div class="emoji-cell" onclick="sendMicEmoji('${i.icon}')"><div style="font-size:26px;">${i.icon}</div><div style="font-size:10px;color:#ccc;">${i.name}</div></div>`);
-    }
-    function sendMicEmoji(icon) { closeModal('emojiModal'); const c = document.getElementById(`micCircle-${mySeat !== -1 ? mySeat : 0}`); if (c) { const p = document.createElement('div'); p.className = 'mic-emoji-pop'; p.innerText = icon; c.appendChild(p); setTimeout(() => p.remove(), 2500); } }
-    function toggleMic() { micMuted = !micMuted; document.getElementById('micToggle').innerText = micMuted ? '🔇' : '🎙️'; if (mySeat !== -1 && seatsData[mySeat]) { seatsData[mySeat].speaking = !micMuted; renderMics(); } }
-    function sendChat() { const i = document.getElementById('chatInput'); if (!i.value.trim()) return; const b = document.getElementById('chatBox'); b.innerHTML += `<div class="chat-msg"><span class="vip-tag">VIP 9</span> <b>أنت:</b> ${i.value}</div>`; i.value = ''; b.scrollTop = b.scrollHeight; }
+  <!-- 2. التبويب الأول: اكتشاف الغرف (Home) -->
+  <div id="tab-home">
+    <div class="banner-card">
+      <div style="font-size: 11px; color: var(--gold); font-weight: 700;">🏆 مسابقة الوكالات الكبرى</div>
+      <div style="font-size: 17px; font-weight: 800; margin: 3px 0;">اربح تاج الملك و 50,000 ألماسة</div>
+      <div style="font-size: 11.5px; color: #E2D4F5;">ادعم غرفتك الآن وتصدر القائمة الأسبوعية</div>
+    </div>
 
-    // Profile, Store, Backpack, Aristocracy, Levels, Badges, Wallet, Rank, Settings, Social
-    const profileInventoryData = { gifts: [{ icon: "🔫", name: "Bubble Gun", qty: "x1" }, { icon: "🐯", name: "Tiger", qty: "x3" }, { icon: "🔥", name: "Love Fire", qty: "x27" }, { icon: "🌳", name: "Money Tree", qty: "x2" }], frames: [{ icon: "👑", name: "إطار الملك", qty: "دائم" }], rides: [{ icon: "🏎️", name: "فيراري", qty: "VIP" }], badges: [{ icon: "🛡️", name: "حامي", qty: "LV 17" }] };
-    function renderProfileInventory(cat, el) { if (el) { document.querySelectorAll('.dp-inv-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } const g = document.getElementById('dpInventoryGrid'); g.innerHTML = ''; (profileInventoryData[cat] || []).forEach(i => g.innerHTML += `<div class="dp-inv-card"><div style="font-size:28px;">${i.icon}</div><div style="font-size:9px;color:#D1D5DB;">${i.name}</div><div style="font-size:11px;font-weight:900;color:#FBBF24;">${i.qty}</div></div>`); }
-    function openFullProfile() { renderProfileInventory('gifts'); document.getElementById('fullProfileModal').classList.remove('hidden'); }
-    function openPersonalCenter() { document.getElementById('personalCenterModal').classList.remove('hidden'); }
-    function editPcField(id, msg) { const v = prompt(msg, document.getElementById(id).innerText); if (v) document.getElementById(id).innerText = v; }
-    function previewPcAvatar(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { document.getElementById('pcAvatarPreview').src = ev.target.result; document.querySelectorAll('.dp-avatar, .my-avatar').forEach(img => img.src = ev.target.result); }; r.readAsDataURL(f); }
-    function addAlbumPhoto(e) { const f = e.target.files[0]; if (!f) return; const g = document.getElementById('pcAlbumGrid'); if (g.querySelectorAll('.pc-album-img').length >= 5) return; const r = new FileReader(); r.onload = ev => { const img = document.createElement('img'); img.src = ev.target.result; img.className = 'pc-album-img'; g.insertBefore(img, g.lastElementChild); }; r.readAsDataURL(f); }
-    function savePersonalCenter() { closeModal('personalCenterModal'); alert("تم الحفظ ✅"); }
+    <div class="cat-pills">
+      <div class="cat-pill active">🔥 الكل</div>
+      <div class="cat-pill">🎵 طرب وغناء</div>
+      <div class="cat-pill">🎲 مسابقات</div>
+      <div class="cat-pill">💬 تعارف وسهر</div>
+    </div>
 
-    let currentStoreCat = 'frames', selectedStoreItem = null, currentBpCat = 'frames', selectedBpIdx = 0;
-    const storeCatalog = { frames: [{ name: "Bengal", icon: "👑", price: 9999, color: "#FFD700" }, { name: "Star", icon: "🌟", price: 19999, color: "#F59E0B" }, { name: "Unicorn", icon: "🦄", price: 9999, color: "#EC4899" }], rides: [{ name: "فيراري", icon: "🏎️", price: 25000, color: "#EF4444" }, { name: "أسد ملكي", icon: "🦁", price: 35000, color: "#F59E0B" }] };
-    const myBackpack = { frames: [], rides: [] };
-    function openRoyalStore() { document.getElementById('stUserCoins').innerText = coins.toLocaleString(); switchStoreTab('frames'); document.getElementById('royalStoreModal').classList.remove('hidden'); }
-    function switchStoreTab(cat, el) { currentStoreCat = cat; if (el) { document.querySelectorAll('#royalStoreModal .st-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } selectedStoreItem = storeCatalog[cat][0]; renderStoreGrid(); }
-    function renderStoreGrid() { const g = document.getElementById('storeItemsGrid'); g.innerHTML = ''; (storeCatalog[currentStoreCat] || []).forEach(i => g.innerHTML += `<div class="st-item ${selectedStoreItem && selectedStoreItem.name === i.name ? 'selected' : ''}" onclick="selectedStoreItem=storeCatalog[currentStoreCat].find(x=>x.name==='${i.name}');renderStoreGrid();"><div style="font-size:32px;margin-bottom:6px;">${i.icon}</div><div style="font-size:11px;font-weight:700;">${i.name}</div><div style="font-size:11px;color:#FFD700;">🪙 ${i.price}</div></div>`); if (selectedStoreItem) { document.getElementById('stFramePreview').innerText = selectedStoreItem.icon; document.getElementById('stFramePreview').style.borderColor = selectedStoreItem.color; } }
-    function buySelectedStoreItem() { if (!selectedStoreItem || coins < selectedStoreItem.price) { alert("الرصيد غير كافٍ!"); return; } coins -= selectedStoreItem.price; updateCoinsUI(); document.getElementById('stUserCoins').innerText = coins.toLocaleString(); myBackpack[currentStoreCat].push({ ...selectedStoreItem, duration: "30 يوم", equipped: false }); alert("تم الشراء والحفظ في حقيبة الظهر 🎒"); }
-    function openBackpackModal() { switchBackpackTab('frames'); document.getElementById('backpackModal').classList.remove('hidden'); }
-    function switchBackpackTab(cat, el) { currentBpCat = cat; selectedBpIdx = 0; if (el) { document.querySelectorAll('#backpackModal .st-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } renderBackpackGrid(); }
-    function renderBackpackGrid() {
-      const g = document.getElementById('backpackItemsGrid'), p = document.getElementById('bpFramePreview'), f = document.getElementById('bpEquipFooter'), items = myBackpack[currentBpCat] || []; g.innerHTML = '';
-      if (items.length === 0) { p.classList.add('hidden'); f.classList.add('hidden'); g.style.display = 'flex'; g.style.flex = '1'; g.style.alignItems = 'center'; g.style.justifyContent = 'center'; g.innerHTML = `<div style="text-align:center;"><div style="font-size:58px;">📦</div><div style="color:#8E8E93;font-weight:700;margin-top:8px;">لايوجد بيانات</div></div>`; return; }
-      g.style.display = 'grid'; p.classList.remove('hidden'); f.classList.remove('hidden');
-      items.forEach((it, idx) => g.innerHTML += `<div class="st-item ${selectedBpIdx === idx ? 'selected' : ''}" onclick="selectedBpIdx=${idx};renderBackpackGrid();"><div style="font-size:32px;">${it.icon}</div><div style="font-size:11px;">${it.name}</div><div style="font-size:10px;color:#10B981;">${it.equipped ? 'مُرتدى ✅' : it.duration}</div></div>`);
-      if (items[selectedBpIdx]) p.innerText = items[selectedBpIdx].icon;
-    }
-    function equipSelectedBackpackItem() { const items = myBackpack[currentBpCat]; if (items[selectedBpIdx]) { items.forEach((x, i) => x.equipped = (i === selectedBpIdx)); renderBackpackGrid(); alert("تم الارتداء ✨"); } }
+    <div class="rooms-grid" id="rooms-list">
+      <div class="room-card" onclick="openRoom('وكالة ألاكهابهر 👑', '1199330')">
+        <div class="room-cover">
+          <div class="room-badge">👑 وكالة رسمية</div>
+          <div style="font-size: 34px; text-align: center;">🎙️</div>
+          <div style="font-size: 11px;">🔊 34 متصل</div>
+        </div>
+        <div style="padding: 9px;">
+          <div style="font-weight: 700; font-size: 13px;">وكالة ألاكهابهر 👑</div>
+          <div style="font-size: 11px; color: var(--text-muted);">ID: 1199330</div>
+        </div>
+      </div>
 
-    let currentVipLevel = 1;
-    function openAristocracyModal() { document.getElementById('aristocracyModal').classList.remove('hidden'); }
-    function selectVipTier(lvl, el) { currentVipLevel = lvl; document.querySelectorAll('.ar-v-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); document.getElementById('arRomanNum').innerText = ["I","II","III","IV","V","VI"][lvl-1]; }
-    function joinAristocracy() { document.getElementById('arStatusText').innerHTML = `<span style="color:#10B981;">مُفعّل حالياً (VIP ${currentVipLevel}) 👑</span>`; alert("تم تفعيل الاستقراطية 🎉"); }
+      <div class="room-card" onclick="openRoom('سهرة هيل وليل والطرب 🎶', '200400')">
+        <div class="room-cover" style="background: linear-gradient(135deg, #1A3A52, #0D1B2A);">
+          <div class="room-badge">🎵 طرب</div>
+          <div style="font-size: 34px; text-align: center;">🎧</div>
+          <div style="font-size: 11px;">🔊 21 متصل</div>
+        </div>
+        <div style="padding: 9px;">
+          <div style="font-weight: 700; font-size: 13px;">سهرة هيل وليل والطرب 🎶</div>
+          <div style="font-size: 11px; color: var(--text-muted);">ID: 200400</div>
+        </div>
+      </div>
+    </div>
 
-    function openWealthLevelModal() { document.getElementById('wealthLevelModal').classList.remove('hidden'); }
-    function switchWealthTab(type, el) {
-      document.querySelectorAll('.lv-tab').forEach(t => t.classList.remove('active')); el.classList.add('active');
-      const m = document.getElementById('wealthLevelModal'), s = document.getElementById('lvShieldCard');
-      if (type === 'wealth') { m.style.background = '#121316'; s.style.background = 'linear-gradient(180deg,#38BDF8,#0284C7)'; document.getElementById('currentLvText').innerText = `Lv.${currentWealthLvl}`; document.getElementById('nextLvBadge').innerText = `Lv.${currentWealthLvl+1}`; document.getElementById('wealthRemainingPoints').innerText = wealthPointsLeft; document.getElementById('lvTypeLabel').innerText = 'ثروة الترقية إلى'; }
-      else if (type === 'charm') { m.style.background = 'linear-gradient(180deg,#241030,#14091C)'; s.style.background = 'linear-gradient(180deg,#FB7185,#E11D48)'; document.getElementById('currentLvText').innerText = 'Lv.11'; document.getElementById('nextLvBadge').innerText = 'Lv.12'; document.getElementById('wealthRemainingPoints').innerText = '551693'; document.getElementById('lvTypeLabel').innerText = 'جاذبية الترقية إلى'; }
-      else { m.style.background = 'linear-gradient(180deg,#111827,#090D16)'; s.style.background = 'linear-gradient(180deg,#94A3B8,#334155)'; document.getElementById('currentLvText').innerText = 'Lv.17'; document.getElementById('nextLvBadge').innerText = 'Lv.18'; document.getElementById('wealthRemainingPoints').innerText = '3743600'; document.getElementById('lvTypeLabel').innerText = 'غرفة الترقية إلى'; }
-    }
+    <div style="padding: 12px 16px;">
+      <button class="btn btn-pink" onclick="createNewRoom()">➕ إنشاء غرفتك الصوتية الآن</button>
+    </div>
+  </div>
 
-    const badgesCatalog = { achievement: [{ icon: "🦁", name: "RechargeStar", unlocked: true }, { icon: "👑", name: "WealthStar", unlocked: true }, { icon: "💖", name: "CharmStar", unlocked: true }, { icon: "🎰", name: "Roulette", unlocked: false }], special: [{ icon: "🏆", name: "Founder", unlocked: true }] };
-    function openMyBadgesModal() { switchBadgesTab('achievement'); document.getElementById('myBadgesModal').classList.remove('hidden'); }
-    function switchBadgesTab(cat, el) { if (el) { document.querySelectorAll('.bd-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); } const g = document.getElementById('badgesGrid'); g.innerHTML = ''; (badgesCatalog[cat] || []).forEach(b => g.innerHTML += `<div class="bd-card ${b.unlocked ? '' : 'locked'}"><div style="font-size:48px;margin-bottom:8px;">${b.icon}</div><div style="font-weight:900;">${b.name}</div></div>`); }
+  <!-- 3. التبويب الثاني: الوكالات والمتصدرون (Agencies & Ranks) -->
+  <div id="tab-agencies" class="hidden">
+    <div class="section-box">
+      <h3 style="color: var(--gold); font-size: 15px; margin-bottom: 10px;">🏰 الوكالات والعائلات المعتمدة</h3>
+      <div class="list-row">
+        <div><b>👑 وكالة ألاكهابهر</b><div style="font-size: 11px; color: var(--text-muted);">الأعضاء: 85 • المستوى 9</div></div>
+        <button class="cat-pill active" onclick="alert('تم إرسال طلب الانضمام للوكالة ✅')">انضمام</button>
+      </div>
+      <div class="list-row">
+        <div><b>🌙 عائلة فرسان الليل</b><div style="font-size: 11px; color: var(--text-muted);">الأعضاء: 62 • المستوى 7</div></div>
+        <button class="cat-pill active" onclick="alert('تم إرسال طلب الانضمام للعائلة ✅')">انضمام</button>
+      </div>
+    </div>
 
-    function openWalletModal() { document.getElementById('wlBalanceText').innerText = coins.toLocaleString(); document.getElementById('walletModal').classList.remove('hidden'); }
-    function rechargePack(amt, p) { coins += amt; updateCoinsUI(); document.getElementById('wlBalanceText').innerText = coins.toLocaleString(); alert(`تم شحن ${amt.toLocaleString()} عملة (${p}) 🪙`); }
+    <div class="section-box">
+      <h3 style="color: var(--gold); font-size: 15px; margin-bottom: 10px;">🏆 لوحة شرف الداعمين</h3>
+      <div class="list-row"><span>🥇 <b>الأكهابهر 👑</b> <span class="vip-tag">VIP 8</span></span><span style="color: var(--gold); font-weight: 700;">180,000 💎</span></div>
+      <div class="list-row"><span>🥈 <b>شام ✨</b> <span class="vip-tag">VIP 6</span></span><span style="color: var(--gold); font-weight: 700;">95,400 💎</span></div>
+      <div class="list-row"><span>🥉 <b>صقر العرب</b> <span class="vip-tag">VIP 5</span></span><span style="color: var(--gold); font-weight: 700;">64,200 💎</span></div>
+    </div>
+  </div>
 
-    let currentRankCat = 'wealth';
-    const leaderboardData = {
-      wealth: [{ name: "🤴 ألاكهابهـر 🤴", flag: "🇶🇦", lvl: "46", score: "35.4M", avatar: "https://unsplash.com" }, { name: "أبو حمزة ☠️", flag: "🇪🇬", lvl: "29", score: "20M", avatar: "https://unsplash.com" }, { name: "...karma", flag: "🇸🇦", lvl: "24", score: "929.4K", avatar: "https://unsplash.com" }, { name: "ألعشير", flag: "🇸🇾", lvl: "22", score: "2.3M", avatar: "https://unsplash.com" }],
-      charm: [{ name: "شام ✨", flag: "🇸🇾", lvl: "35", score: "18.2M", avatar: "https://unsplash.com" }, { name: "أميرة 👑", flag: "🇸🇦", lvl: "28", score: "12.5M", avatar: "https://unsplash.com" }, { name: "نور 💖", flag: "🇱🇧", lvl: "21", score: "7.4M", avatar: "https://unsplash.com" }],
-      room: [{ name: "وكالة ألاكهـابـهر 👑", flag: "🇸🇾", lvl: "L6", score: "85.0M", avatar: "https://unsplash.com" }, { name: "ديوانية الملوك", flag: "🇸🇦", lvl: "L5", score: "42.1M", avatar: "https://unsplash.com" }, { name: "سهرة الشام", flag: "🇸🇾", lvl: "L4", score: "19.8M", avatar: "https://unsplash.com" }]
-    };
-    function openLeaderboardModal() { renderLeaderboard(); document.getElementById('leaderboardModal').classList.remove('hidden'); }
-    function switchRankCat(cat, el) { currentRankCat = cat; document.querySelectorAll('.rk-m-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderLeaderboard(); }
-    function switchRankTime(t, el) { document.querySelectorAll('.rk-t-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
-    function renderLeaderboard() {
-      const list = leaderboardData[currentRankCat], p1 = list[0], p2 = list[1], p3 = list[2];
-      document.getElementById('rkPodiumArea').innerHTML = `
-        <div class="rk-pod-card"><img src="${p3.avatar}" class="rk-pod-avatar"><div style="font-size:12px;font-weight:900;">${p3.name}</div><div style="font-size:12px;color:#FDE68A;">🪙 ${p3.score}</div></div>
-        <div class="rk-pod-card" style="transform:translateY(-14px);"><img src="${p1.avatar}" class="rk-pod-avatar"><div style="font-size:13px;font-weight:900;">${p1.name}</div><div style="font-size:13px;color:#FFD700;">🪙 ${p1.score}</div></div>
-        <div class="rk-pod-card"><img src="${p2.avatar}" class="rk-pod-avatar"><div style="font-size:12px;font-weight:900;">${p2.name}</div><div style="font-size:12px;color:#FDE68A;">🪙 ${p2.score}</div></div>`;
-      const rest = document.getElementById('rkRestList'); rest.innerHTML = '';
-      list.slice(3).forEach((it, idx) => rest.innerHTML += `<div class="rk-list-row"><span>${idx+4}. ${it.name} ${it.flag}</span><span style="color:#FDE68A;">🪙 ${it.score}</span></div>`);
-    }
+  <!-- 4. التبويب الثالث: الرسائل الخاصة (Messages) -->
+  <div id="tab-messages" class="hidden">
+    <div class="section-box">
+      <h3 style="color: var(--gold); font-size: 15px; margin-bottom: 10px;">💬 الرسائل الخاصة والإشعارات</h3>
+      <div class="list-row" onclick="alert('محادثة مع إدارة هيل وليل: أهلاً بك في التطبيق!')">
+        <div><b>🛡️ فريق دعم هيل وليل</b><div style="font-size: 11.5px; color: var(--text-muted);">مرحباً بك! تم تفعيل مكافأة الدخول اليومية.</div></div>
+        <span style="font-size: 10px; color: var(--gold);">الآن</span>
+      </div>
+      <div class="list-row" onclick="alert('محادثة خاصة مع شام ✨')">
+        <div><b>✨ شام</b><div style="font-size: 11.5px; color: var(--text-muted);">منور الغرفة اليوم 🌹</div></div>
+        <span style="font-size: 10px; color: var(--text-muted);">منذ 5د</span>
+      </div>
+    </div>
+  </div>
 
-    let currentAppLang = 'en';
-    const appTranslations = {
-      en: { dir: "ltr", home: "Home", circle: "Moments", myRoom: "My Room", chat: "Chat", me: "Me", settings: "Settings", lang: "Language", blacklist: "Blacklist", cache: "Clear Cache", about: "About Hail & Lail", privacy: "Privacy Policy", terms: "User Agreement", logout: "Log Out", delAcc: "Delete Account" },
-      ar: { dir: "rtl", home: "صفحة رئيسي", circle: "دائرة", myRoom: "غرفتي", chat: "دردشة", me: "عندي", settings: "الاعدادات", lang: "اللغة", blacklist: "القائمة المحظورة", cache: "مسح ذاكرة التخزين المؤقت", about: "حول هيل وليل", privacy: "سياسة الخصوصية", terms: "اتفاقية المستخدم", logout: "تسجيل الخروج", delAcc: "حذف الحساب" },
-      tr: { dir: "ltr", home: "Ana Sayfa", circle: "Anlar", myRoom: "Odam", chat: "Sohbet", me: "Ben", settings: "Ayarlar", lang: "Dil", blacklist: "Kara Liste", cache: "Önbelleği Temizle", about: "Hakkında", privacy: "Gizlilik", terms: "Sözleşme", logout: "Çıkış", delAcc: "Hesabı Sil" },
-      fr: { dir: "ltr", home: "Accueil", circle: "Moments", myRoom: "Ma Salle", chat: "Discussion", me: "Moi", settings: "Paramètres", lang: "Langue", blacklist: "Liste noire", cache: "Vider le cache", about: "À propos", privacy: "Confidentialité", terms: "Conditions", logout: "Déconnexion", delAcc: "Supprimer" }
-    };
-    function openSettingsModal() { document.getElementById('settingsModal').classList.remove('hidden'); }
-    function openLanguageModal() { document.getElementById('languagePickerModal').classList.remove('hidden'); }
-    function setAppLanguage(code, name) {
-      currentAppLang = code; const t = appTranslations[code] || appTranslations.en;
-      document.documentElement.dir = t.dir; document.getElementById('currentLangName').innerText = name;
-      document.getElementById('stScreenTitle').innerText = t.settings; document.getElementById('lblLang').innerText = t.lang;
-      document.getElementById('lblBlacklist').innerText = t.blacklist; document.getElementById('lblCache').innerText = t.cache;
-      document.getElementById('lblAbout').innerText = t.about; document.getElementById('lblPrivacy').innerText = t.privacy;
-      document.getElementById('lblTerms').innerText = t.terms; document.getElementById('lblLogout').innerText = t.logout; document.getElementById('lblDeleteAcc').innerText = t.delAcc;
-      const navSpans = document.querySelectorAll('.bottom-nav .nav-item span:last-child');
-      if (navSpans.length >= 5) { navSpans[0].innerText = t.home; navSpans[1].innerText = t.circle; navSpans[2].innerText = t.myRoom; navSpans[3].innerText = t.chat; navSpans[4].innerText = t.me; }
-      closeModal('languagePickerModal');
-    }
-    function clearAppCache() { document.getElementById('cacheSizeText').innerText = '0.0 MB'; alert('Cache cleared! 🧹'); }
-    setAppLanguage('en', 'English');
+  <!-- 5. التبويب الرابع: أنا، المتجر، المحفظة، ولوحة الإدارة (Profile & Admin) -->
+  <div id="tab-profile" class="hidden">
+    <div class="section-box" style="text-align: center;">
+      <div style="width: 68px; height: 68px; border-radius: 50%; background: var(--gold-grad); margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #000;">👑</div>
+      <h3 id="profile-username">زائر ملكي</h3>
+      <div style="font-size: 11.5px; color: var(--text-muted); margin: 4px 0 12px;">ID: 778899 • <span class="vip-tag">VIP 4</span></div>
+      <div style="display: flex; justify-content: space-around; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 12px;">
+        <div><b style="color: var(--gold);" id="prof-diamonds">5,000</b><div style="font-size: 10.5px;">الألماس (شراء)</div></div>
+        <div><b style="color: #FF85B3;" id="prof-beans">1,200</b><div style="font-size: 10.5px;">الفاصوليا (ربح)</div></div>
+        <div><b>215</b><div style="font-size: 10.5px;">المتابعون</div></div>
+      </div>
+    </div>
 
-    let inspectedUserObj = null;
-    const socialUsersData = {
-      followers: [{ name: "🦅 آلَـهّيَـبًـةّ 🦅", id: "6430641", avatar: "https://unsplash.com" }, { name: "كاترين", id: "5832649", avatar: "https://unsplash.com" }, { name: "أيلول 7Z", id: "3623986", avatar: "https://unsplash.com" }],
-      following: [{ name: "🦅 آلَـهّيَـبًـةّ 🦅", id: "6430641", avatar: "https://unsplash.com" }],
-      visitors: [{ name: "أيلول 7Z", id: "3623986", avatar: "https://unsplash.com" }, { name: "ابو زعيتر 🇸🇾", id: "2226314", avatar: "https://unsplash.com" }]
-    };
-    function updateSocialCounters() {
-      document.querySelectorAll('.stat-followers-val').forEach(e => e.innerText = socialUsersData.followers.length);
-      document.querySelectorAll('.stat-following-val').forEach(e => e.innerText = socialUsersData.following.length);
-      document.querySelectorAll('.stat-visitors-val').forEach(e => e.innerText = socialUsersData.visitors.length);
-      document.querySelectorAll('.stat-new-visitors-badge').forEach(e => e.innerText = socialUsersData.visitors.length);
-    }
-    function openSocialListModal(type) {
-      document.getElementById('socialModalTitle').innerText = `${type} (${socialUsersData[type].length})`;
-      const c = document.getElementById('socialUsersContainer'); c.innerHTML = '';
-      socialUsersData[type].forEach(u => {
-        const isF = socialUsersData.following.some(f => f.id === u.id);
-        c.innerHTML += `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #F9FAFB;"><div onclick="inspectSocialUser('${u.name}','${u.id}','${u.avatar}')" style="display:flex;align-items:center;gap:12px;cursor:pointer;"><img src="${u.avatar}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;"><div><div style="font-weight:900;color:#111;">${u.name} ☑️</div><div style="font-size:12px;color:#9CA3AF;">ID:${u.id}</div></div></div><button onclick="quickToggleFollow('${u.name}','${u.id}','${u.avatar}','${type}')" style="padding:5px 12px;border-radius:14px;border:none;background:${isF?'#E5E7EB':'#0EA5E9'};color:${isF?'#374151':'#FFF'};font-weight:900;">${isF?'مُتابَع ✓':'+ متابعة'}</button></div>`;
-      });
-      document.getElementById('socialListModal').classList.remove('hidden');
-    }
-    function quickToggleFollow(name, id, avatar, type) { const idx = socialUsersData.following.findIndex(f => f.id === id); if (idx !== -1) socialUsersData.following.splice(idx, 1); else socialUsersData.following.push({ name, id, avatar }); updateSocialCounters(); openSocialListModal(type); }
-    function inspectSocialUser(name, id, avatar) { inspectedUserObj = { name, id, avatar }; document.getElementById('upAvatar').src = avatar; document.getElementById('upName').innerText = name; updateUpFollowButton(); document.getElementById('userProfileModal').classList.remove('hidden'); }
-    function updateUpFollowButton() { const b = document.getElementById('upFollowBtn'); if (!b || !inspectedUserObj) return; const isF = socialUsersData.following.some(f => f.id === inspectedUserObj.id); b.innerText = isF ? 'مُتابَع ✓' : '+ متابعة'; }
-    function toggleFollowCurrentUser() { if (!inspectedUserObj) return; const idx = socialUsersData.following.findIndex(f => f.id === inspectedUserObj.id); if (idx !== -1) socialUsersData.following.splice(idx, 1); else socialUsersData.following.push(inspectedUserObj); updateSocialCounters(); updateUpFollowButton(); }
-    updateSocialCounters();
+    <!-- المحفظة والشحن -->
+    <div class="section-box">
+      <h4 style="color: var(--gold); font-size: 14px; margin-bottom: 8px;">💳 المحفظة (شحن الألماس واستبدال الأرباح)</h4>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-gold" style="font-size: 12px; padding: 9px;" onclick="addDiamonds(5000)">+ شحن 5,000 💎</button>
+        <button class="btn btn-glass" style="font-size: 12px; padding: 9px;" onclick="convertBeans()">تحويل الفاصوليا لألماس</button>
+      </div>
+    </div>
 
-    function openGiftDrawer() { const bar = document.getElementById('recipientBar'); bar.innerHTML = ''; seatsData.forEach(s => { if (s && !s.locked) bar.innerHTML += `<div class="rec-chip ${selectedRecipient===s.name?'active':''}" onclick="selectedRecipient='${s.name}';openGiftDrawer();">${s.name}</div>`; }); renderGiftsList(); document.getElementById('drawerCoins').innerText = coins.toLocaleString(); document.getElementById('giftDrawer').classList.remove('hidden'); }
-    function closeGiftDrawer() { document.getElementById('giftDrawer').classList.add('hidden'); }
-    function setQty(q, el) { selectedQty = q; document.querySelectorAll('.qty-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
-    function filterGifts(cat, el) { currentGiftCat = cat; document.querySelectorAll('#giftDrawer .g-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderGiftsList(); }
-    function renderGiftsList() { const g = document.getElementById('giftsGrid'); g.innerHTML = ''; (currentGiftCat === 'all' ? gifts : gifts.filter(x => x.cat === currentGiftCat)).forEach(item => g.innerHTML += `<div class="gift-item ${selectedGift.name===item.name?'selected':''}" onclick="selectedGift=gifts.find(x=>x.name==='${item.name}');renderGiftsList();"><span style="font-size:26px;display:block;">${item.icon}</span><div style="font-size:10px;font-weight:700;">${item.name}</div><div style="font-size:10px;color:var(--gold);">${item.price} 🪙</div></div>`); }
-    function triggerGiftSend(isFirst) {
-      const cost = selectedGift.price * selectedQty; if (coins < cost) { alert("الرصيد غير كافٍ!"); return; }
-      coins -= cost; updateCoinsUI(); wealthPointsLeft = Math.max(0, wealthPointsLeft - cost);
-      if (isFirst) { closeGiftDrawer(); comboStreak = selectedQty; } else comboStreak += selectedQty;
-      seatsData.forEach(s => { if (s && !s.locked && s.name === selectedRecipient) s.charm += cost; }); renderMics();
-      document.getElementById('comboBanner').classList.remove('hidden'); document.getElementById('cbGiftIcon').innerText = selectedGift.icon; document.getElementById('cbTargetText').innerText = `يدعم ${selectedRecipient}`; document.getElementById('cbMultiplier').innerText = `x${comboStreak}`;
-      document.getElementById('comboTapBtn').classList.remove('hidden'); document.getElementById('tapCounterText').innerText = `x${comboStreak}`;
-      document.getElementById('animIcon').innerText = selectedGift.icon; document.getElementById('giftOverlay').classList.remove('hidden'); setTimeout(() => document.getElementById('giftOverlay').classList.add('hidden'), 1800);
-      clearTimeout(comboTimer); comboTimer = setTimeout(() => { document.getElementById('comboTapBtn').classList.add('hidden'); document.getElementById('comboBanner').classList.add('hidden'); comboStreak = 0; }, 4000);
-    }
-    function updateCoinsUI() { const pc = document.getElementById('profileCoins'); if (pc) pc.innerText = coins.toLocaleString() + " 🪙"; }
-        // ==========================================
-    // ربط قاعدة البيانات الحية (Firebase Live)
-    // ==========================================
-    const rtdbHost = ["https://", "hail-wa-lail-default-rtdb", ".firebaseio.com"].join("");
-    const firebaseConfig = {
-      apiKey: "AIzaSyA8ErAixTliv9L3BoRm-AKRycS_z_TwHZM",
-      authDomain: "firebaseapp.com",
-      databaseURL: rtdbHost,
-      projectId: "hail-wa-lail",
-      storageBucket: "hail-wa-lail.firebasestorage.app",
-      messagingSenderId: "474627822640",
-      appId: "1:474627822640:web:9e5031b6c55ba8a6ec09f5"
-    };
+    <!-- متجر الإطارات والـ VIP -->
+    <div class="section-box">
+      <h4 style="color: var(--gold); font-size: 14px; margin-bottom: 10px;">🛒 متجر التميز والـ VIP</h4>
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+        <div style="background: rgba(255,255,255,0.04); padding: 10px; border-radius: 12px; text-align: center;">
+          <div style="font-size: 28px;">🔥</div>
+          <div style="font-size: 12px; font-weight: 700; margin: 4px 0;">إطار النار الملكي</div>
+          <button class="btn btn-gold" style="padding: 5px; font-size: 11px;" onclick="buyShopItem(1000, 'إطار النار الملكي')">1,000 💎</button>
+        </div>
+        <div style="background: rgba(255,255,255,0.04); padding: 10px; border-radius: 12px; text-align: center;">
+          <div style="font-size: 28px;">🦁</div>
+          <div style="font-size: 12px; font-weight: 700; margin: 4px 0;">دخولية الأسد الذهبي</div>
+          <button class="btn btn-gold" style="padding: 5px; font-size: 11px;" onclick="buyShopItem(2500, 'دخولية الأسد الذهبي')">2,500 💎</button>
+        </div>
+      </div>
+    </div>
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-    let activeLiveRoomId = null;
+    <!-- لوحة تحكم المدير (Admin Dashboard) -->
+    <div class="section-box" style="border-color: rgba(247, 37, 133, 0.4);">
+      <h4 style="color: #FF85B3; font-size: 14px; margin-bottom: 8px;">⚙️ لوحة تحكم المدير (Admin Panel)</h4>
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+        <button class="btn btn-glass" style="font-size: 11.5px; padding: 8px;" onclick="adminSendGlobal()">📢 إرسال إشعار عام</button>
+        <button class="btn btn-glass" style="font-size: 11.5px; padding: 8px;" onclick="adminGiftUser()">💎 شحن رصيد لعضو</button>
+      </div>
+    </div>
+  </div>
 
-    // 1. جلب الغرف الحية المفتوحة أونلاين وعرضها للجميع
-    db.ref('liveRooms').on('value', (snap) => {
-      const data = snap.val();
-      if (!data) return;
-      Object.keys(data).forEach(id => {
-        if (!rooms.some(r => r.id === id)) rooms.unshift(data[id]);
-      });
-      renderHomeRooms('all');
+  <!-- شريط التنقل السفلي -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchTab('home')"><span>🏠</span><span>الغرف</span></div>
+    <div class="nav-item" id="nav-agencies" onclick="switchTab('agencies')"><span>🏰</span><span>الوكالات</span></div>
+    <div class="nav-item" id="nav-messages" onclick="switchTab('messages')"><span>💬</span><span>الرسائل</span></div>
+    <div class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span>👤</span><span>أنا والإدارة</span></div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- الغرفة الصوتية الحية المتكاملة (15 مايك) -->
+  <!-- ========================================== -->
+  <div id="voice-room" class="hidden">
+    <div class="vr-header">
+      <div class="vr-info-pill">
+        <div style="width: 34px; height: 34px; border-radius: 50%; background: var(--gold-grad); display: flex; align-items: center; justify-content: center; color: #000; font-weight: bold;">👑</div>
+        <div>
+          <div id="vr-title" style="font-size: 13.5px; font-weight: 700;">وكالة ألاكهابهر 👑</div>
+          <div id="vr-id" style="font-size: 10.5px; color: var(--gold);">ID: 1199330 • 65ms</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 7px; align-items: center;">
+        <div onclick="document.getElementById('audience-modal').classList.remove('hidden')" style="background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 14px; font-size: 11.5px; cursor: pointer;">👥 34</div>
+        <button class="vr-btn" onclick="document.getElementById('voice-room').classList.add('hidden')">✕</button>
+      </div>
+    </div>
+
+    <!-- شبكة الـ 15 مايك -->
+    <div class="mics-grid" id="mics-container"></div>
+
+    <!-- بنر الترحيب -->
+    <div class="royal-banner" id="room-announcement">✨ منورين جميعاً في غرفة هيل وليل الصوتية ✨</div>
+
+    <!-- صندوق الدردشة الحية -->
+    <div class="chat-area" id="chat-messages">
+      <div class="chat-bubble"><span class="vip-tag">النظام</span> مرحباً بكم في غرفة هيل وليل! انقر على أي مايك فارغ للصعود أو على متحدث لعرض بطاقته.</div>
+      <div class="chat-bubble"><span class="vip-tag">VIP 8</span> <b>الأكهابهر 👑:</b> حياكم الله جميعاً 🌹</div>
+    </div>
+
+    <!-- شريط التحكم السفلي للغرفة -->
+    <div class="vr-footer">
+      <button class="vr-btn" id="mic-mute-btn" onclick="toggleMute()">🎙️</button>
+      <input type="text" class="vr-input" id="chat-input" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="vr-btn" onclick="sendMessage()">➤</button>
+      <button class="vr-btn vr-gift" onclick="openGiftModal()">🎁</button>
+      <button class="vr-btn" onclick="document.getElementById('tools-modal').classList.remove('hidden')">🎛️</button>
+    </div>
+  </div>
+
+  <!-- بطاقة العضو المصغرة -->
+  <div id="user-card-modal" class="modal-overlay hidden" onclick="this.classList.add('hidden')">
+    <div class="bottom-sheet" style="text-align: center;" onclick="event.stopPropagation()">
+      <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--gold-grad); margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #000;" id="card-avatar">👑</div>
+      <h3 id="card-name">اسم العضو</h3>
+      <div style="font-size: 12px; color: var(--gold); margin-bottom: 12px;" id="card-charm">الكاريزما: 1250 💎</div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-gold" onclick="document.getElementById('user-card-modal').classList.add('hidden'); openGiftModal();">🎁 إرسال هدية</button>
+        <button class="btn btn-glass" onclick="alert('تمت المتابعة بنجاح ✅'); document.getElementById('user-card-modal').classList.add('hidden');">➕ متابعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- قائمة المتواجدين -->
+  <div id="audience-modal" class="modal-overlay hidden" onclick="this.classList.add('hidden')">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <h4 style="color: var(--gold); margin-bottom: 10px;">👥 المتواجدون في الغرفة (34)</h4>
+      <div class="list-row"><span>👑 الأكهابهر (المالك)</span><span style="color: var(--gold);">1250 💎</span></div>
+      <div class="list-row"><span>✨ شام (أدمن)</span><span style="color: var(--gold);">430 💎</span></div>
+      <div class="list-row"><span>😎 زائر ملكي</span><span style="color: var(--text-muted);">0 💎</span></div>
+    </div>
+  </div>
+
+  <!-- صندوق الهدايا -->
+  <div id="gift-modal" class="modal-overlay hidden" onclick="this.classList.add('hidden')">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 700; color: var(--gold);">🎁 هدايا هيل وليل</span>
+        <span style="font-size: 12px; color: var(--gold);">رصيدك: <b id="gift-balance">5,000</b> 💎</span>
+      </div>
+      <div class="gifts-grid">
+        <div class="gift-card selected" onclick="selectGift(this, '🌹', 'وردة', 10)">
+          <div style="font-size: 26px;">🌹</div><div style="font-size: 11.5px;">وردة</div><div style="font-size: 10.5px; color: var(--gold);">10 💎</div>
+        </div>
+        <div class="gift-card" onclick="selectGift(this, '🏎️', 'سيارة ذهبية', 500)">
+          <div style="font-size: 26px;">🏎️</div><div style="font-size: 11.5px;">سيارة</div><div style="font-size: 10.5px; color: var(--gold);">500 💎</div>
+        </div>
+        <div class="gift-card" onclick="selectGift(this, '👑', 'تاج الملك', 1000)">
+          <div style="font-size: 26px;">👑</div><div style="font-size: 11.5px;">تاج</div><div style="font-size: 10.5px; color: var(--gold);">1000 💎</div>
+        </div>
+        <div class="gift-card" onclick="selectGift(this, '🏰', 'قصر هيل وليل', 3000)">
+          <div style="font-size: 26px;">🏰</div><div style="font-size: 11.5px;">قصر</div><div style="font-size: 10.5px; color: var(--gold);">3000 💎</div>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="sendGift()">🚀 إرسال الهدية الآن</button>
+    </div>
+  </div>
+
+  <!-- نافذة أداة الغرفة (16 خياراً) -->
+  <div id="tools-modal" class="modal-overlay hidden" onclick="this.classList.add('hidden')">
+    <div class="bottom-sheet" style="background: #1C1C22;" onclick="event.stopPropagation()">
+      <div style="font-size: 16px; font-weight: 700; margin-bottom: 16px; padding-right: 6px;">أداة</div>
+      <div class="tools-grid-16">
+        <div class="tool-item" onclick="alert('تم تغيير وضع الغرفة')"><div class="tool-icon">🏠</div><span>وضع الغرفة</span></div>
+        <div class="tool-item" onclick="changeBg()"><div class="tool-icon">🖼️</div><span>خلفية الغرفة</span></div>
+        <div class="tool-item" onclick="editTitle()"><div class="tool-icon">✏️</div><span>تعديل الغرفة</span></div>
+        <div class="tool-item" onclick="alert('قائمة المشرفين (الأدمن)')"><div class="tool-icon">👤⭐</div><span>أدمن</span></div>
+
+        <div class="tool-item" onclick="toggleChat()"><div class="tool-icon">💬</div><span id="lbl-chat">منطقة الدردشة (On)</span></div>
+        <div class="tool-item" onclick="shareLink()"><div class="tool-icon">↪️</div><span>يشارك</span></div>
+        <div class="tool-item" onclick="alert('إعدادات الصوت والجودة')"><div class="tool-icon">⚙️</div><span>اعدادات الغرفة</span></div>
+        <div class="tool-item" onclick="toggleZoom()"><div class="tool-icon">✨</div><span id="lbl-zoom">تأثير التكبير والتصغير(Off)</span></div>
+
+        <div class="tool-item" onclick="document.getElementById('tools-modal').classList.add('hidden'); document.getElementById('voice-room').classList.add('hidden'); switchTab('messages');"><div class="tool-icon">💭</div><span>دردشة خاص</span></div>
+        <div class="tool-item" onclick="clearCharm()"><div class="tool-icon">🤍❌</div><span>كاريزما واضحة</span></div>
+        <div class="tool-item" onclick="alert('فحص النظام: الاتصال مستقر 65ms')"><div class="tool-icon">🔍</div><span>اكتشاف الاخطاء</span></div>
+        <div class="tool-item" onclick="toggleLock()"><div class="tool-icon" id="ico-lock">🔓</div><span id="lbl-lock">إلغاء القفل</span></div>
+
+        <div class="tool-item" onclick="editBanner()"><div class="tool-icon">📢</div><span>إعلان</span></div>
+        <div class="tool-item" onclick="alert('القائمة السوداء فارغة')"><div class="tool-icon">🚫</div><span>القائمة السوداء</span></div>
+        <div class="tool-item" onclick="document.getElementById('tools-modal').classList.add('hidden'); document.getElementById('voice-room').classList.add('hidden'); switchTab('profile');"><div class="tool-icon" style="color:#FF6B6B;">🏪</div><span>متجر</span></div>
+        <div class="tool-item" onclick="alert('سجل انطباعات الغرفة')"><div class="tool-icon">📝</div><span>الانطباعات</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let diamonds = 5000;
+  let beans = 1200;
+  let userName = 'زائر ملكي';
+  let selectedGift = { emoji: '🌹', name: 'وردة', price: 10 };
+  let muted = false, chatOn = true, zoomOn = false, locked = false;
+
+  const mics = [
+    { id: 1, name: 'الأكهابهر 👑', avatar: '👑', charm: 1250, occupied: true },
+    { id: 2, name: 'شام ✨', avatar: '👩🏻', charm: 430, occupied: true },
+    ...Array.from({ length: 13 }, (_, i) => ({ id: i + 3, name: 'مايك ' + (i + 3), avatar: '🎙️', charm: 0, occupied: false }))
+  ];
+
+  function renderMics() {
+    const box = document.getElementById('mics-container');
+    box.innerHTML = '';
+    mics.forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'mic-slot';
+      el.onclick = () => clickMic(m);
+      el.innerHTML = `<div class="mic-circle ${m.occupied ? 'occupied' : ''}">${m.avatar}</div><div class="mic-name">${m.name}</div>${m.occupied ? `<div class="mic-charm">${m.charm} 💎</div>` : ''}`;
+      box.appendChild(el);
     });
+  }
 
-    // 2. نشر غرفتك أونلاين عند الضغط على "بدء الحفلة"
-    const originalStartParty = startMyParty;
-    startMyParty = function() {
-      const name = document.getElementById('preRoomName').value.trim() || "وكالة ألاكهـابـهر 👑";
-      const roomObj = {
-        id: "1199330",
-        title: name,
-        host: document.getElementById('pcNickname')?.innerText || "🤴 ألاكهابهـر 🤴",
-        flag: "🇸🇾",
-        users: 1,
-        lvl: "L6",
-        rank: "1",
-        cat: "sy",
-        img: document.getElementById('preRoomImg').src
-      };
-      db.ref('liveRooms/' + roomObj.id).set(roomObj);
-      originalStartParty();
-      connectRoomRealtime(roomObj.id);
-    };
-
-    // 3. مزامنة الدردشة والمايكات لحظياً داخل الغرفة
-    function connectRoomRealtime(roomId) {
-      activeLiveRoomId = roomId;
-      db.ref(`roomChats/${roomId}`).limitToLast(25).on('child_added', (snap) => {
-        const msg = snap.val();
-        const box = document.getElementById('chatBox');
-        if (box && msg) {
-          box.innerHTML += `<div class="chat-msg"><span class="vip-tag">LIVE</span> <b>${msg.sender}:</b> ${msg.text}</div>`;
-          box.scrollTop = box.scrollHeight;
-        }
-      });
-
-      db.ref(`roomSeats/${roomId}`).on('value', (snap) => {
-        const remoteSeats = snap.val();
-        if (remoteSeats) {
-          for (let i = 0; i < 15; i++) seatsData[i] = remoteSeats[i] || null;
-          renderMics();
-        }
-      });
+  function clickMic(m) {
+    if (m.occupied) {
+      document.getElementById('card-avatar').innerText = m.avatar;
+      document.getElementById('card-name').innerText = m.name;
+      document.getElementById('card-charm').innerText = 'الكاريزما: ' + m.charm + ' 💎';
+      document.getElementById('user-card-modal').classList.remove('hidden');
+    } else {
+      mics.forEach(x => { if (x.name === userName) { x.occupied = false; x.name = 'مايك ' + x.id; x.avatar = '🎙️'; x.charm = 0; } });
+      m.occupied = true; m.name = userName; m.avatar = '😎'; m.charm = 0;
+      renderMics();
+      sysMsg('صعد <b>' + userName + '</b> على مايك رقم ' + m.id);
     }
+  }
 
-    sendChat = function() {
-      const input = document.getElementById('chatInput');
-      if (!input.value.trim()) return;
-      const myName = document.getElementById('pcNickname')?.innerText || "🤴 ألاكهابهـر 🤴";
-      if (activeLiveRoomId) {
-        db.ref(`roomChats/${activeLiveRoomId}`).push({ sender: myName, text: input.value.trim() });
-      }
-      input.value = '';
-    };
+  function loginUser(type) {
+    userName = type;
+    document.getElementById('profile-username').innerText = userName;
+    document.getElementById('login-screen').classList.add('hidden');
+    renderMics();
+  }
 
-    const originalTakeSeat = takeSelectedSeat;
-    takeSelectedSeat = function() {
-      originalTakeSeat();
-      if (activeLiveRoomId && mySeat !== -1) {
-        db.ref(`roomSeats/${activeLiveRoomId}/${mySeat}`).set(seatsData[mySeat]);
-      }
-    };
+  function switchTab(t) {
+    ['home', 'agencies', 'messages', 'profile'].forEach(id => {
+      document.getElementById('tab-' + id).classList.add('hidden');
+      document.getElementById('nav-' + id).classList.remove('active');
+    });
+    document.getElementById('tab-' + t).classList.remove('hidden');
+    document.getElementById('nav-' + t).classList.add('active');
+  }
 
-    const originalOpenRoom = openRoom;
-    openRoom = function(idx) {
-      originalOpenRoom(idx);
-      connectRoomRealtime(rooms[idx].id);
-    };
-      </script>
+  function openRoom(title, id) {
+    document.getElementById('vr-title').innerText = title;
+    document.getElementById('vr-id').innerText = 'ID: ' + id + ' • 65ms';
+    document.getElementById('voice-room').classList.remove('hidden');
+    sysMsg('👑 انضم <b>' + userName + '</b> إلى الغرفة!');
+  }
+
+  function createNewRoom() {
+    const rName = prompt('أدخل اسم غرفتك الجديدة:');
+    if (rName) openRoom(rName, Math.floor(100000 + Math.random() * 900000));
+  }
+
+  function sendMessage() {
+    const inp = document.getElementById('chat-input');
+    if (!inp.value.trim()) return;
+    const chat = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = 'chat-bubble';
+    div.innerHTML = `<span class="vip-tag">VIP 4</span> <b>${userName}:</b> ${inp.value}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    inp.value = '';
+  }
+
+  function sysMsg(html) {
+    const chat = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = 'chat-bubble';
+    div.innerHTML = `<span class="vip-tag">إشعار</span> ${html}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    const btn = document.getElementById('mic-mute-btn');
+    btn.innerText = muted ? '🔇' : '🎙️';
+    btn.style.background = muted ? '#B71C1C' : 'rgba(255,255,255,0.1)';
+  }
+
+  function openGiftModal() {
+    document.getElementById('gift-balance').innerText = diamonds;
+    document.getElementById('gift-modal').classList.remove('hidden');
+  }
+
+  function selectGift(el, emoji, name, price) {
+    document.querySelectorAll('.gift-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedGift = { emoji, name, price };
+  }
+
+  function sendGift() {
+    if (diamonds < selectedGift.price) return alert('رصيد الألماس غير كافٍ!');
+    diamonds -= selectedGift.price;
+    beans += Math.floor(selectedGift.price * 0.5);
+    syncBalances();
+    document.getElementById('gift-modal').classList.add('hidden');
+    mics[0].charm += selectedGift.price;
+    renderMics();
+
+    const st = document.createElement('div');
+    st.id = 'gift-stage';
+    st.innerHTML = `<div style="font-size: 72px;">${selectedGift.emoji}</div><div style="background: rgba(0,0,0,0.8); color: var(--gold); padding: 4px 14px; border-radius: 20px; font-weight: 700; font-size: 13px;">${userName} أرسل ${selectedGift.name}</div>`;
+    document.body.appendChild(st);
+    setTimeout(() => st.remove(), 2400);
+    sysMsg(`🎁 أرسل <b>${userName}</b> هدية <b>${selectedGift.name} ${selectedGift.emoji}</b>!`);
+  }
+
+  function syncBalances() {
+    document.getElementById('top-diamonds').innerText = diamonds;
+    document.getElementById('prof-diamonds').innerText = diamonds;
+    document.getElementById('top-beans').innerText = beans;
+    document.getElementById('prof-beans').innerText = beans;
+  }
+
+  function addDiamonds(n) { diamonds += n; syncBalances(); alert('تم شحن ' + n + ' ألماسة 💎'); }
+  function convertBeans() {
+    if (beans < 100) return alert('الحد الأدنى للتحويل 100 فاصوليا');
+    diamonds += beans; beans = 0; syncBalances(); alert('تم تحويل أرباح الفاصوليا إلى ألماس بنجاح!');
+  }
+  function buyShopItem(cost, name) {
+    if (diamonds < cost) return alert('رصيدك غير كافٍ!');
+    diamonds -= cost; syncBalances(); alert('تم شراء وتفعيل: ' + name + ' 👑');
+  }
+
+  // وظائف لوحة المدير
+  function adminSendGlobal() {
+    const msg = prompt('اكتب نص الإشعار العام لجميع مستخدمي هيل وليل:');
+    if (msg) alert('📢 تم إرسال الإشعار العام: ' + msg);
+  }
+  function adminGiftUser() {
+    const amount = prompt('كم ألماسة تريد إضافتها لحسابك كمدير؟', '10000');
+    if (amount) { diamonds += parseInt(amount); syncBalances(); alert('تمت الإضافة بنجاح!'); }
+  }
+
+  // وظائف الـ 16 أداة
+  function toggleChat() { chatOn = !chatOn; document.getElementById('lbl-chat').innerText = chatOn ? 'منطقة الدردشة (On)' : 'منطقة الدردشة (Off)'; document.getElementById('chat-messages').style.opacity = chatOn ? '1' : '0'; }
+  function toggleZoom() { zoomOn = !zoomOn; document.getElementById('lbl-zoom').innerText = zoomOn ? 'تأثير التكبير والتصغير(On)' : 'تأثير التكبير والتصغير(Off)'; }
+  function toggleLock() { locked = !locked; document.getElementById('ico-lock').innerText = locked ? '🔒' : '🔓'; document.getElementById('lbl-lock').innerText = locked ? 'قفل الغرفة' : 'إلغاء القفل'; }
+  function clearCharm() { mics.forEach(m => m.charm = 0); renderMics(); alert('تم تصفير الكاريزما'); }
+  function editTitle() { const t = prompt('اسم الغرفة الجديد:'); if (t) document.getElementById('vr-title').innerText = t; }
+  function editBanner() { const b = prompt('نص الإعلان الجديد:'); if (b) document.getElementById('room-announcement').innerText = '📢 ' + b; }
+  function shareLink() { navigator.clipboard.writeText(window.location.href); alert('تم نسخ رابط الغرفة!'); }
+  function changeBg() {
+    const bgs = ['radial-gradient(circle at top, #2E1352 0%, #0B0614 85%)', 'radial-gradient(circle at top, #134E4A 0%, #061716 85%)', 'radial-gradient(circle at top, #4C1D3D 0%, #170712 85%)'];
+    document.getElementById('voice-room').style.background = bgs[Math.floor(Math.random() * bgs.length)];
+  }
+</script>
 </body>
 </html>
-
