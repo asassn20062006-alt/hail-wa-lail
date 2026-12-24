@@ -13,7 +13,6 @@
       --gold: #FFD700;
       --gold-grad: linear-gradient(135deg, #FFE259 0%, #FFA751 100%);
       --royal-purple: linear-gradient(135deg, #6A11CB 0%, #2575FC 100%);
-      --neon-pink: linear-gradient(135deg, #FF0844 0%, #FFB199 100%);
       --vip-grad: linear-gradient(90deg, #F7971E, #FFD200);
       --text-main: #FFFFFF;
       --text-dim: #9D92B8;
@@ -24,7 +23,7 @@
     .hidden { display: none !important; }
     svg { width: 20px; height: 20px; fill: currentColor; }
 
-    /* 1. شاشة تسجيل الدخول الملكية */
+    /* 1. شاشة تسجيل الدخول */
     #splash-login { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: radial-gradient(circle at 50% 25%, #3B156E 0%, #07040D 75%); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; text-align: center; }
     .crown-emblem { width: 100px; height: 100px; border-radius: 30px; background: var(--gold-grad); display: flex; align-items: center; justify-content: center; color: #1A0E00; box-shadow: 0 12px 35px rgba(255, 215, 0, 0.4); margin-bottom: 20px; animation: floatLogo 3s ease-in-out infinite; }
     @keyframes floatLogo { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -37,7 +36,7 @@
     .main-header { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; background: rgba(7, 4, 13, 0.9); position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px); border-bottom: 1px solid var(--glass-border); }
     .wallet-chip { background: rgba(255, 215, 0, 0.12); border: 1px solid rgba(255, 215, 0, 0.35); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: 5px; cursor: pointer; }
 
-    /* الصفحة الرئيسية والغرف */
+    /* الصفحة الرئيسية */
     .hero-slider { margin: 12px 16px; padding: 18px; border-radius: 20px; background: linear-gradient(125deg, #4A00E0, #8E2DE2); border: 1px solid rgba(255, 215, 0, 0.3); position: relative; overflow: hidden; box-shadow: 0 8px 25px rgba(74, 0, 224, 0.35); }
     .tabs-strip { display: flex; gap: 8px; padding: 4px 16px 12px; overflow-x: auto; }
     .tab-chip { background: var(--bg-card); padding: 6px 15px; border-radius: 20px; font-size: 12px; font-weight: 700; color: var(--text-dim); border: 1px solid var(--glass-border); white-space: nowrap; cursor: pointer; }
@@ -54,7 +53,6 @@
     .sound-bars span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes eq { 0% { height: 3px; } 100% { height: 10px; } }
 
-    /* البطاقات والشارات */
     .glass-panel { margin: 12px 16px; background: var(--bg-card); border-radius: 18px; padding: 15px; border: 1px solid var(--glass-border); }
     .data-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .data-row:last-child { border-bottom: none; }
@@ -66,15 +64,12 @@
     .dock-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; color: var(--text-dim); cursor: pointer; }
     .dock-btn.active { color: var(--gold); }
 
-    /* ========================================== */
-    /* هندسة الغرفة الصوتية الاحترافية (Voice Room) */
-    /* ========================================== */
+    /* الغرفة الصوتية */
     #room-view { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: radial-gradient(circle at top, #301457 0%, #080410 85%); z-index: 200; display: flex; flex-direction: column; }
     .rv-top { padding: 12px 14px 6px; display: flex; justify-content: space-between; align-items: center; }
     .rv-host-box { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,0.07); padding: 4px 12px 4px 6px; border-radius: 26px; border: 1px solid rgba(255,215,0,0.25); }
     .rv-host-pic { width: 36px; height: 36px; border-radius: 12px; background: var(--gold-grad); color: #000; display: flex; align-items: center; justify-content: center; font-weight: 900; }
     
-    /* شريط التارغت وكبار الداعمين */
     .rv-sub-bar { padding: 4px 14px 8px; display: flex; justify-content: space-between; align-items: center; }
     .target-pill { background: rgba(0,0,0,0.45); border: 1px solid rgba(255,215,0,0.3); padding: 3px 10px; border-radius: 14px; font-size: 10.5px; color: var(--gold); display: flex; align-items: center; gap: 6px; }
     .target-progress { width: 55px; height: 5px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
@@ -85,41 +80,36 @@
     .sup-2 { border: 1.5px solid #C0C0C0; color: #C0C0C0; }
     .sup-3 { border: 1.5px solid #CD7F32; color: #CD7F32; }
 
-    /* شبكة المقاعد (15 مايك) */
     .seats-matrix { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 4px; padding: 6px 10px; }
     .seat-node { display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; }
     .seat-ring { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; color: #A499BE; position: relative; transition: 0.2s; }
     .seat-ring.speaking { border: 2px solid var(--gold); color: #FFF; background: #2A164A; box-shadow: 0 0 15px rgba(255, 215, 0, 0.45); animation: pulseWave 1.8s infinite; }
     @keyframes pulseWave { 0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.5); } 70% { box-shadow: 0 0 0 8px rgba(255, 215, 0, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); } }
-    .seat-reaction-bubble { position: absolute; -top: 10px; font-size: 22px; animation: bounceUp 1.5s ease forwards; z-index: 10; }
+    .seat-reaction-bubble { position: absolute; top: -10px; font-size: 22px; animation: bounceUp 1.5s ease forwards; z-index: 10; }
     @keyframes bounceUp { 0% { transform: scale(0.4); opacity: 0; } 30% { transform: scale(1.2); opacity: 1; } 100% { transform: translateY(-15px) scale(1); opacity: 0; } }
     .seat-label { font-size: 10px; margin-top: 3px; color: #E2D9F3; max-width: 58px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .seat-score { font-size: 9px; color: var(--gold); font-weight: 700; }
 
-    /* شريط الإعلان الملكي وصندوق الدردشة */
     .marquee-banner { margin: 4px 12px; padding: 5px 12px; border-radius: 16px; background: linear-gradient(90deg, rgba(255,215,0,0.18), rgba(255,165,0,0.35), rgba(255,215,0,0.18)); border: 1px solid rgba(255,215,0,0.35); color: var(--gold); font-size: 11px; font-weight: 700; text-align: center; }
     .chat-stream { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 7px; }
     .msg-card { background: rgba(0, 0, 0, 0.48); padding: 6px 11px; border-radius: 14px; font-size: 12px; width: fit-content; max-width: 90%; border: 1px solid rgba(255,255,255,0.06); line-height: 1.5; }
 
-    /* الشريط السفلي للغرفة */
     .rv-dock { padding: 9px 10px; background: rgba(10, 6, 18, 0.96); border-top: 1px solid var(--glass-border); display: flex; align-items: center; gap: 6px; }
     .rv-text-box { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); border-radius: 20px; padding: 7px 12px; color: #FFF; font-size: 12px; outline: none; }
     .rv-icon-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,0.09); color: #FFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .rv-gift-trigger { background: var(--gold-grad); color: #1A0E00; box-shadow: 0 0 12px rgba(255, 215, 0, 0.4); }
 
-    /* النوافذ المنبثقة (Bottom Sheets) */
+    /* النوافذ المنبثقة */
     .sheet-backdrop { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; background: rgba(0,0,0,0.7); z-index: 300; display: flex; align-items: flex-end; }
     .sheet-box { width: 100%; background: #181422; border-top: 1px solid rgba(255,215,0,0.3); border-radius: 24px 24px 0 0; padding: 18px 15px 26px; animation: sheetRise 0.22s ease; }
     @keyframes sheetRise { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
-    /* شبكة الـ 16 أداة بأيقونات SVG */
     .tools-16 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px 6px; text-align: center; }
     .t16-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
     .t16-circle { width: 48px; height: 48px; border-radius: 50%; background: #262233; display: flex; align-items: center; justify-content: center; color: #EAE6F5; transition: 0.15s; }
     .t16-item:active .t16-circle { transform: scale(0.92); background: #363047; }
     .t16-item span { font-size: 10.5px; color: #C8C2D6; line-height: 1.25; }
 
-    /* صندوق الهدايا وزر المضاعفة Combo */
     .gifts-matrix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
     .g-item { background: rgba(255,255,255,0.04); border: 1px solid transparent; border-radius: 14px; padding: 9px 4px; text-align: center; cursor: pointer; }
     .g-item.selected { border-color: var(--gold); background: rgba(255,215,0,0.14); }
@@ -127,7 +117,6 @@
     .qty-pill { flex: 1; padding: 5px; border-radius: 10px; background: rgba(255,255,255,0.07); text-align: center; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .qty-pill.active { background: var(--gold); color: #000; }
 
-    /* عرض الهدية في منتصف الغرفة */
     #gift-overlay-fx { position: fixed; top: 36%; left: 50%; transform: translate(-50%, -50%); z-index: 500; text-align: center; pointer-events: none; animation: fxPop 2.4s ease forwards; }
     @keyframes fxPop {
       0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
@@ -164,7 +153,7 @@
     </div>
   </div>
 
-  <!-- 2. الصفحة الرئيسية (الغرف والفعاليات) -->
+  <!-- 2. الصفحة الرئيسية -->
   <div id="view-home">
     <div class="hero-slider">
       <div style="font-size: 11px; color: var(--gold); font-weight: 800;">🏆 بطولة الوكالات الكبرى</div>
@@ -210,7 +199,7 @@
     </div>
   </div>
 
-  <!-- 3. صفحة الوكالات والمتصدرين -->
+  <!-- 3. صفحة الوكالات -->
   <div id="view-agencies" class="hidden">
     <div class="glass-panel">
       <h3 style="color: var(--gold); font-size: 15px; margin-bottom: 10px;">🏰 الوكالات والعائلات المعتمدة</h3>
@@ -232,7 +221,7 @@
     </div>
   </div>
 
-  <!-- 4. صفحة الرسائل الخاصة -->
+  <!-- 4. صفحة الرسائل -->
   <div id="view-messages" class="hidden">
     <div class="glass-panel">
       <h3 style="color: var(--gold); font-size: 15px; margin-bottom: 10px;">💬 الرسائل والإشعارات</h3>
@@ -247,7 +236,7 @@
     </div>
   </div>
 
-  <!-- 5. صفحة أنا، المتجر، المحفظة، ولوحة الإدارة -->
+  <!-- 5. صفحة أنا والإدارة -->
   <div id="view-profile" class="hidden">
     <div class="glass-panel" style="text-align: center;">
       <div style="width: 72px; height: 72px; border-radius: 50%; background: var(--gold-grad); margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 32px; color: #000; box-shadow: 0 0 20px rgba(255,215,0,0.4);">👑</div>
@@ -260,7 +249,6 @@
       </div>
     </div>
 
-    <!-- المحفظة ووكلاء الشحن -->
     <div class="glass-panel">
       <h4 style="color: var(--gold); font-size: 14px; margin-bottom: 8px;">💳 المحفظة ووكلاء الشحن</h4>
       <div style="display: flex; gap: 8px;">
@@ -269,7 +257,6 @@
       </div>
     </div>
 
-    <!-- متجر الإطارات والمركبات -->
     <div class="glass-panel">
       <h4 style="color: var(--gold); font-size: 14px; margin-bottom: 10px;">🛒 متجر الإطارات والـ VIP</h4>
       <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
@@ -286,7 +273,6 @@
       </div>
     </div>
 
-    <!-- لوحة تحكم المدير (Super Admin) -->
     <div class="glass-panel" style="border-color: rgba(255, 64, 129, 0.4);">
       <h4 style="color: #FF80AB; font-size: 14px; margin-bottom: 8px;">⚙️ لوحة تحكم المدير (Super Admin)</h4>
       <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
@@ -316,12 +302,8 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- الغرفة الصوتية المتكاملة (15 مايك + 16 أداة) -->
-  <!-- ========================================== -->
+  <!-- الغرفة الصوتية المتكاملة -->
   <div id="room-view" class="hidden">
-    
-    <!-- الشريط العلوي للغرفة -->
     <div class="rv-top">
       <div class="rv-host-box">
         <div class="rv-host-pic">👑</div>
@@ -336,32 +318,26 @@
       </div>
     </div>
 
-    <!-- شريط التارغت وكبار الداعمين Top 3 -->
     <div class="rv-sub-bar">
       <div class="target-pill">
         <span>🏆 التارغت: <b id="target-val">4,500</b>/10k</span>
         <div class="target-progress"><div class="target-fill" id="target-bar"></div></div>
       </div>
       <div class="top-supporters" onclick="document.getElementById('audience-sheet').classList.remove('hidden')">
-        <div class="supporter-dot sup-1" title="الأول">👑</div>
-        <div class="supporter-dot sup-2" title="الثاني">✨</div>
-        <div class="supporter-dot sup-3" title="الثالث">🦅</div>
+        <div class="supporter-dot sup-1">👑</div>
+        <div class="supporter-dot sup-2">✨</div>
+        <div class="supporter-dot sup-3">🦅</div>
       </div>
     </div>
 
-    <!-- شبكة الـ 15 مقعد صوتي -->
     <div class="seats-matrix" id="seats-grid"></div>
-
-    <!-- بنر الترحيب والإعلانات -->
     <div class="marquee-banner" id="rv-banner">✨ منورين جميعاً في غرفة هيل وليل الملكية ✨</div>
 
-    <!-- صندوق الدردشة الحية -->
     <div class="chat-stream" id="rv-chat">
       <div class="msg-card"><span class="badge-vip">النظام</span> أهلاً بكم في هيل وليل! انقر على أي مايك للصعود أو التفاعل.</div>
       <div class="msg-card"><span class="badge-lvl">Lv.55</span> <span class="badge-vip">VIP 8</span> <b>الأكهابهر 👑:</b> حياكم الله جميعاً 🌹</div>
     </div>
 
-    <!-- شريط التحكم السفلي للغرفة -->
     <div class="rv-dock">
       <button class="rv-icon-btn" id="btn-mute" onclick="toggleMicMute()">
         <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
@@ -377,7 +353,7 @@
     </div>
   </div>
 
-  <!-- نافذة تفاعلات المايك (Emoji Reactions) -->
+  <!-- النوافذ المنبثقة -->
   <div id="react-sheet" class="sheet-backdrop hidden" onclick="this.classList.add('hidden')">
     <div class="sheet-box" onclick="event.stopPropagation()">
       <h4 style="color: var(--gold); margin-bottom: 12px;">😊 تفاعلات المايك الفورية</h4>
@@ -391,17 +367,15 @@
     </div>
   </div>
 
-  <!-- نافذة لعبة عجلة الحظ (Mini-Game) -->
   <div id="game-sheet" class="sheet-backdrop hidden" onclick="this.classList.add('hidden')">
     <div class="sheet-box" style="text-align: center;" onclick="event.stopPropagation()">
       <h4 style="color: var(--gold); margin-bottom: 6px;">🎰 عجلة حظ هيل وليل</h4>
       <p style="font-size: 12px; color: var(--text-dim); margin-bottom: 14px;">جرب حظك بـ 100 💎 واربح حتى 1,000 💎 فوراً!</p>
-      <div style="font-size: 56px; margin-bottom: 14px;" id="wheel-icon">🎡</div>
+      <div style="font-size: 56px; margin-bottom: 14px;">🎡</div>
       <button class="action-btn btn-primary-gold" onclick="spinLuckyWheel()">🎲 لف العجلة (100 💎)</button>
     </div>
   </div>
 
-  <!-- نافذة بطاقة العضو المصغرة -->
   <div id="profile-sheet" class="sheet-backdrop hidden" onclick="this.classList.add('hidden')">
     <div class="sheet-box" style="text-align: center;" onclick="event.stopPropagation()">
       <div style="width: 62px; height: 62px; border-radius: 50%; background: var(--gold-grad); margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #000;" id="p-card-ico">👑</div>
@@ -414,7 +388,6 @@
     </div>
   </div>
 
-  <!-- قائمة المتواجدين -->
   <div id="audience-sheet" class="sheet-backdrop hidden" onclick="this.classList.add('hidden')">
     <div class="sheet-box" onclick="event.stopPropagation()">
       <h4 style="color: var(--gold); margin-bottom: 10px;">👥 المتواجدون في الغرفة (42)</h4>
@@ -424,7 +397,6 @@
     </div>
   </div>
 
-  <!-- صندوق الهدايا مع مضاعف الكمية Combo -->
   <div id="gifts-sheet" class="sheet-backdrop hidden" onclick="this.classList.add('hidden')">
     <div class="sheet-box" onclick="event.stopPropagation()">
       <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -455,7 +427,7 @@
     </div>
   </div>
 
-  <!-- نافذة أداة الغرفة (الـ 16 خياراً بأيقونات SVG احترافية) -->
+  <!-- أداة الغرفة (الـ 16 خياراً) -->
   <div id="tools-sheet" class="sheet-backdrop hidden" onclick="this.classList.add('hidden')">
     <div class="sheet-box" style="background: #1A1822;" onclick="event.stopPropagation()">
       <div style="font-size: 16px; font-weight: 800; margin-bottom: 16px; padding-right: 6px;">أداة</div>
@@ -507,4 +479,13 @@
           <span>اكتشاف الاخطاء</span>
         </div>
         <div class="t16-item" onclick="toggleRoomLockState()">
-          <div class="t16-circle"><svg viewBox="0 0 24 24"><path d="M18
+          <div class="t16-circle"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
+          <span id="txt-lock">إلغاء القفل</span>
+        </div>
+
+        <div class="t16-item" onclick="updateMarquee()">
+          <div class="t16-circle"><svg viewBox="0 0 24 24"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1l5 3V6L5 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg></div>
+          <span>إعلان</span>
+        </div>
+        <div class="t16-item" onclick="alert('القائمة السوداء فارغة')">
+          <div class="t16-circle"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3
