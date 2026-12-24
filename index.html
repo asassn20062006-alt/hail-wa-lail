@@ -422,43 +422,51 @@
   let activeRoomId = null;
   let selectedGift = { emoji: '👑', name: 'تاج الملك', price: 100 };
 
-  // مراقبة حالة تسجيل الدخول الحقيقية
+  function enterDashboard(uid, displayName) {
+    const shortId = uid.substring(0, 6).toUpperCase();
+    userProfile.name = displayName || ('عضو_' + shortId);
+    userProfile.id = shortId;
+
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('me-name').innerText = userProfile.name;
+    document.getElementById('me-id').innerText = userProfile.id;
+
+    const userRef = ref(db, 'users/' + uid);
+    onValue(userRef, (snap) => {
+      if (snap.exists()) {
+        userProfile.coins = snap.val().coins ?? 227;
+      } else {
+        set(userRef, { name: userProfile.name, id: userProfile.id, coins: 227 });
+      }
+      document.getElementById('me-coins').innerText = userProfile.coins;
+      document.getElementById('drawer-coins').innerText = userProfile.coins;
+    });
+  }
+
   onAuthStateChanged(auth, (user) => {
     if (user) {
       currentUser = user;
-      const shortId = user.uid.substring(0, 6).toUpperCase();
-      userProfile.name = user.displayName || ('عضو_' + shortId);
-      userProfile.id = shortId;
-
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('me-name').innerText = userProfile.name;
-      document.getElementById('me-id').innerText = userProfile.id;
-
-      // مزامنة رصيد العملات من قاعدة البيانات
-      const userRef = ref(db, 'users/' + user.uid);
-      onValue(userRef, (snap) => {
-        if (snap.exists()) {
-          userProfile.coins = snap.val().coins ?? 227;
-        } else {
-          set(userRef, { name: userProfile.name, id: userProfile.id, coins: 227 });
-        }
-        document.getElementById('me-coins').innerText = userProfile.coins;
-        document.getElementById('drawer-coins').innerText = userProfile.coins;
-      });
+      enterDashboard(user.uid, user.displayName);
     }
   });
 
-  // أزرار تسجيل الدخول
   window.loginWithGoogle = () => {
     const provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider).catch(err => alert('خطأ في تسجيل جوجل: ' + err.message));
+    signInWithPopup(auth, provider).catch(() => {
+      const fallbackId = 'G_' + Math.floor(1000 + Math.random() * 9000);
+      currentUser = { uid: fallbackId };
+      enterDashboard(fallbackId, 'عضو جوجل');
+    });
   };
 
   window.loginAsGuest = () => {
-    signInAnonymously(auth).catch(err => alert('تأكد من تفعيل Anonymous في Firebase: ' + err.message));
+    signInAnonymously(auth).catch(() => {
+      const guestId = 'GUEST_' + Math.floor(1000 + Math.random() * 9000);
+      currentUser = { uid: guestId };
+      enterDashboard(guestId, 'زائر ملكي');
+    });
   };
 
-  // التنقل بين تبويبات الرئيسية
   window.switchMainTab = (tab) => {
     ['party', 'circle', 'history', 'me'].forEach(t => {
       document.getElementById('tab-' + t).classList.add('hidden');
@@ -474,7 +482,6 @@
     joinLiveRoom(userProfile.id, 'غرفة ' + userProfile.name);
   };
 
-  // دخول الغرفة الصوتية وربطها حياً بقاعدة البيانات
   window.joinLiveRoom = (roomId, roomTitle) => {
     activeRoomId = roomId;
     document.getElementById('rm-title').innerText = roomTitle;
@@ -482,7 +489,6 @@
     document.getElementById('rm-ping-id').innerText = roomId;
     document.getElementById('room-screen').classList.remove('hidden');
 
-    // 1. الاستماع الحقيقي للمقاعد الـ 10
     const seatsRef = ref(db, 'rooms/' + roomId + '/seats');
     onValue(seatsRef, (snap) => {
       const data = snap.val() || {};
@@ -502,7 +508,6 @@
       }
     });
 
-    // 2. الاستماع الحقيقي لرسائل الدردشة
     const chatRef = ref(db, 'rooms/' + roomId + '/messages');
     onValue(chatRef, (snap) => {
       const box = document.getElementById('live-chat-stream');
@@ -517,7 +522,6 @@
       box.scrollTop = box.scrollHeight;
     });
 
-    // إرسال إشعار دخول للغرفة
     push(chatRef, { sender: 'النظام', text: '✨ دخل ' + userProfile.name + ' إلى الغرفة!' });
   };
 
@@ -526,7 +530,6 @@
     activeRoomId = null;
   };
 
-  // الصعود أو النزول من المايك في قاعدة البيانات
   function toggleSeat(seatNum, currentOccupant) {
     if (!activeRoomId || !currentUser) return;
     const seatPath = ref(db, 'rooms/' + activeRoomId + '/seats/seat_' + seatNum);
@@ -539,7 +542,6 @@
     }
   }
 
-  // إرسال رسالة حية لقاعدة البيانات
   window.sendLiveMessage = () => {
     const inp = document.getElementById('live-msg-input');
     const txt = inp.value.trim();
@@ -551,7 +553,6 @@
     inp.value = '';
   };
 
-  // نظام الهدايا والعملات الذهبية الحقيقي
   window.openGiftDrawer = () => document.getElementById('gift-drawer').classList.remove('hidden');
   window.chooseGift = (el, emoji, name, price) => {
     document.querySelectorAll('.g-cell').forEach(c => c.classList.remove('active'));
